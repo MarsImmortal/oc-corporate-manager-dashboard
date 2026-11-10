@@ -1,0 +1,25 @@
+# Local credentials and environment configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Real mailbox material belongs in an approved restricted evidence store
+/private/
+/evidence/
+/mailbox-exports/
+*.eml
+*.msg
+*.pst
+*.ost
+
+# Temporary files and local tooling
+/tools/
+/tmp/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Ignore rules are a convenience, not a data protection boundary.
