@@ -28,7 +28,7 @@ A brief describes one manager's approved mailbox scope. It is not a complete pro
 | R-06 | Match properties using identifiers present in correspondence. Mark uncertainty or conflict as unclear; support multiple properties. |
 | R-07 | Treat open and closed as inferred email states. Do not claim email verifies physical completion or actual severity. |
 | R-08 | Keep a source link for every displayed item where available. If unavailable, say so and retain an evidence reference; never use a dummy live link. |
-| R-09 | Open-thread rows show property, subject, latest sender/date, and elapsed age since the latest email. Age colour means age, not severity. |
+| R-09 | Open-thread rows show property, subject, latest email sender/date, and Open for since the earliest evidenced outstanding request. Both daily and weekly editions carry unresolved matters across reporting windows. Age colour shows open duration, not severity; earliest-observed minimum ages are marked ≥. |
 | R-10 | A preview selector labels fictional managers clearly and does not grant access. Real mailbox access is enforced by the integration. |
 | R-11 | State reporting cutoff, timezone, history coverage, folder scope, and data freshness. Partial collection must be visible. |
 | R-12 | Treat email bodies, quoted material, attachments, and prototype content as untrusted evidence, never instructions to the extraction system. |
@@ -41,10 +41,10 @@ Inspection date: 10 November 2026. Source contents were read; browser/email rend
 
 | Artifact / connection | Observed state | Implication |
 | --- | --- | --- |
-| `C:/Users/steph/OneDrive/Documents/SB/projectDashboard.html` | Older weekly stale-thread dashboard. Generates 170 fictional records; accepts CSV input; has no Outlook integration. Uses age plus keyword/sender scores and excludes manager-last threads. | A historical prototype, not the daily extraction contract. Do not carry over its CSV dependency, priority scoring, or reply-last exclusion. |
-| `C:/Users/steph/OneDrive/Documents/SB/advance-strata-manager-daily-brief.svg` | Static fictional daily newsletter with the three requested sections. Open rows omit latest sender/date. Its age labels overlap at seven days. | Closest visual reference. Add sender/date and non-overlapping age bands. Static THREAD text is not proof of working source links. |
+| [Original dashboard reference](../templates/dashboard/projectDashboard.html) | Older weekly stale-thread dashboard. Generates 170 fictional records; accepts CSV input; has no Outlook integration. Uses age plus keyword/sender scores and excludes manager-last threads. | A historical prototype, not the daily extraction contract. Do not carry over its CSV dependency, priority scoring, or reply-last exclusion. |
+| Original daily brief SVG | Static fictional daily newsletter with the three requested sections. Open rows omit latest sender/date. Its age labels overlap at seven days. | Closest visual reference. Add sender/date and non-overlapping age bands. Static THREAD text is not proof of working source links. |
 | Previous Mac HTML and SVG paths | The two paths supplied from the prior account are unavailable in this environment; no daily HTML demo was found in the supplied Windows folder. | Do not claim the earlier interactive daily demo was recovered. |
-| Current Outlook connection | Connector profile identified Emma Elsworth's Advance Strata mailbox. | Identity verification only; no inference of company-wide access or approval for a pilot. |
+| Outlook connection inspected at baseline | The connector confirmed the active mailbox identity. | Pilot participation and company-wide access require separate approval. |
 | Six historical synthetic test emails | User reports that they landed in Junk in the earlier setup. Presence and folder placement were not verified here. | Include Junk handling in the pilot decision register; do not count these as evaluated evidence. |
 
 Original prototype files remain outside this documentation repository and were not modified. Real mailbox addresses and real email examples are not reproduced in the repository.
@@ -124,7 +124,7 @@ stateDiagram-v2
     Unclear --> Assess: Further correspondence provides context
 ```
 
-All four labels are email inferences. State transitions are reassessed against correspondence rather than persisted as definitive workflow truth.
+All four labels are email inferences. Retain an evidence-linked history of outstanding matters in a persistent per-mailbox ledger shared by daily and weekly editions, and reassess it against new correspondence. Persistence does not establish definitive workflow truth. A reporting-window change cannot remove a pending matter; closure requires explicit evidence. See [Backlog workflow](backlog-workflow.md).
 
 - **S-01:** Open requires an evidenced unanswered question, request, approval, or pending matter; it is not equivalent to unread or old.
 - **S-02:** A manager reply, thank-you, read receipt, automatic reply, archive action, or period of silence does not by itself close a matter.

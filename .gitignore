@@ -13,6 +13,7 @@
 *.msg
 *.pst
 *.ost
+/emma-newsletter.html
 
 # Temporary files and local tooling
 /tools/

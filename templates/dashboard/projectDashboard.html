@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stale threads: weekly manager summary</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f6;--card:#fff;--ink:#1c2830;--mute:#5d6b74;--line:#d9e0e3;--teal:#0e6a76;--amber:#c27a00;--red:#b3261E;--r1:#0e6a76;--r2:#c27a00;--r3:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11181c;--card:#1a242a;--ink:#e6ecef;--mute:#92a1aa;--line:#2b3942;--teal:#4fb8c6;--amber:#e0a030;--red:#f0776e;--r1:#4fb8c6;--r2:#e0a030;--r3:#f0776e}}
+:root[data-theme="dark"]{--bg:#11181c;--card:#1a242a;--ink:#e6ecef;--mute:#92a1aa;--line:#2b3942;--teal:#4fb8c6;--amber:#e0a030;--red:#f0776e;--r1:#4fb8c6;--r2:#e0a030;--r3:#f0776e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 56px}
+h1{font:600 30px/1.15 Fraunces,Georgia,serif;margin:0 0 4px}
+h2{font-size:17px;font-weight:600;margin:0 0 10px}
+.sub{color:var(--mute);margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
+.btn:hover,select:hover{border-color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.tile b{display:block;font:600 34px/1.1 Fraunces,Georgia,serif}
+.tile span{color:var(--mute);font-size:13px}
+.tile.hot b{color:var(--red)}
+section{margin-bottom:28px}
+.ageing{display:flex;height:34px;border-radius:6px;overflow:hidden;background:var(--line)}
+.ageing div{display:flex;align-items:center;padding:0 10px;color:#fff;font-weight:600;font-size:13px;min-width:0;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:6px}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+.card .big{font:600 28px/1 Fraunces,Georgia,serif}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);font-size:14px;vertical-align:top}
+th{border-top:0;color:var(--mute);font-weight:500;font-size:13px}
+td.n{font-weight:600;white-space:nowrap}
+td.n.o{color:var(--r2)}td.n.r{color:var(--r3)}
+a{color:var(--teal);font-weight:500}
+.hs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.hb{display:grid;grid-template-columns:1fr 90px 28px;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.hb i{display:block;height:8px;border-radius:4px;background:var(--teal)}
+.note{color:var(--mute);font-size:13px;max-width:70ch}
+.empty{padding:12px;color:var(--mute)}
+main{max-width:1200px;padding:16px 16px 20px}
+h1{font-size:24px}
+.bar{margin-bottom:12px}
+.tiles{grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.tile{padding:10px 14px}
+.tile b{font-size:28px}
+section{margin-bottom:12px}
+h2{font-size:15px;margin-bottom:6px}
+.ageing{height:26px}
+.legend{margin-top:4px}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+.cols section:last-child{margin-bottom:0}
+.lanes,.hs{grid-template-columns:1fr 1fr;gap:10px}
+.card{padding:10px 12px}
+.card h2{font-size:14px}
+.card .big{font-size:22px;display:inline}
+table{min-width:0}
+th,td{padding:7px 10px;font-size:13px}
+.row{padding:3px 0;font-size:13px}
+.hb{grid-template-columns:1fr 50px 22px;padding:2px 0;font-size:13px}
+.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{font-size:12px;margin:0}
+@media (max-width:860px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.lanes,.hs{grid-template-columns:1fr}table{min-width:520px}}
+@page{size:A4 landscape;margin:10mm}
+@media print{body{background:#fff}main{max-width:none;padding:0}.btn,select,label.sub{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <div>
+      <h1>Threads waiting on you</h1>
+      <p class="sub" id="asat"></p>
+    </div>
+    <div class="ctl">
+      <label for="mgr" class="sub">Manager</label>
+      <select id="mgr"></select>
+      <label class="btn" for="csv">Load your CSV</label>
+      <input id="csv" type="file" accept=".csv" hidden>
+    </div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <section><h2>How long they have been waiting</h2><div class="ageing" id="age"></div><div class="legend" id="legend"></div></section>
+  <div class="cols">
+    <section><h2>Open these first</h2><div class="wrap" id="top"></div></section>
+    <div>
+      <section><h2>Where they sit</h2><div class="lanes" id="lanes"></div></section>
+      <section><h2>Hotspots</h2><div class="hs" id="hot"></div></section>
+    </div>
+  </div>
+  <p class="note" id="def"></p>
+</main>
+<script>
+const DAY=864e5, NOW=Date.now();
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const days=d=>Math.floor((NOW-d)/DAY);
+const URGENT=/safety|compliance|fire|leak|insurance|lift|urgent/i;
+let ROWS=[];
+
+/* Sample data, replaced when a CSV is loaded.
+   CSV columns: thread_id,building,manager,counterparty_type,counterparty,subject,category,last_inbound,last_outbound,status,link */
+function sample(){
+  let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;
+  const pick=a=>a[Math.floor(r()*a.length)];
+  const blds=["12 Marine Pde","Harbour Views OC","The Atrium","45 Station St","Elm Court","Orchard Towers","88 Bay Rd","Westgate Apartments","Riverside OC","Park Lane Villas"];
+  const cons=["Apex Plumbing","BrightSpark Electrical","CleanCo","LiftTech","GreenScapes","SafeFire Services"];
+  const mgrs=["Priya N.","Daniel W.","Mei L."];
+  const ownerCats=["Levy query","Insurance","Committee request","Noise complaint","Maintenance request","AGM"];
+  const conCats=["Booking confirmation","Quote follow-up","Job completion","Urgent maintenance","Fire safety compliance"];
+  const out=[];
+  for(let i=0;i<170;i++){
+    const con=r()<0.4, t=con?"Contractor":pick(["Owner","Owner","Committee"]);
+    const cat=pick(con?conCats:ownerCats), inb=NOW-Math.floor(r()*45)*DAY-Math.floor(r()*DAY);
+    const replied=r()<0.45, outb=replied?inb+Math.floor(r()*5+1)*DAY:"";
+    out.push({thread_id:"T"+(1000+i),building:pick(blds),manager:pick(mgrs),counterparty_type:t,
+      counterparty:con?pick(cons):pick(["A. Chen","R. Singh","Committee chair","M. Rossi","J. Walker"]),
+      subject:cat+" ("+(i+1)+")",category:cat,last_inbound:new Date(inb).toISOString(),
+      last_outbound:outb?new Date(outb).toISOString():"",status:r()<0.12?"closed":"open",link:"#"});
+  }
+  return out;
+}
+
+function parseCSV(txt){
+  const rows=[];let f="",row=[],q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c=='"'&&txt[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}
+    else if(c=='"')q=true;else if(c==","){row.push(f);f=""}
+    else if(c=="\n"||c=="\r"){if(c=="\r"&&txt[i+1]=="\n")i++;row.push(f);f="";if(row.some(x=>x))rows.push(row);row=[]}
+    else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  const h=rows.shift().map(x=>x.trim().toLowerCase());
+  return rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||"").trim()])));
+}
+
+function analyse(rows,mgr){
+  const open=rows.filter(r=>(mgr==="All managers"||r.manager===mgr)&&String(r.status).toLowerCase()!=="closed");
+  const stale=[],waiting=[];
+  for(const r of open){
+    const inb=Date.parse(r.last_inbound), outb=r.last_outbound?Date.parse(r.last_outbound):0;
+    if(!inb)continue;
+    if(inb>outb){const d=days(inb);if(d>=7)stale.push({...r,d})}
+    else if(days(outb)>=7)waiting.push(r);
+  }
+  stale.forEach(t=>{t.score=t.d+(URGENT.test(t.category+" "+t.subject)?15:0)+(t.counterparty_type!=="Owner"?5:0)});
+  return {stale,waiting};
+}
+const count=(arr,k)=>{const m={};arr.forEach(x=>m[x[k]]=(m[x[k]]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+
+function render(){
+  const mgr=document.getElementById("mgr").value, {stale,waiting}=analyse(ROWS,mgr);
+  document.getElementById("asat").textContent=mgr+": open threads with no reply for 7 days or more, as at "+new Date(NOW).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+".";
+  const fresh=stale.filter(t=>t.d<14).length, oldest=stale.reduce((m,t)=>Math.max(m,t.d),0), bset=new Set(stale.map(t=>t.building)).size;
+  document.getElementById("tiles").innerHTML=
+    `<div class="tile hot"><b>${stale.length}</b><span>Threads waiting on you</span></div>
+     <div class="tile"><b>${fresh}</b><span>Newly stale this week</span></div>
+     <div class="tile"><b>${oldest}</b><span>Days, oldest thread</span></div>
+     <div class="tile"><b>${bset}</b><span>Buildings affected</span></div>`;
+  const b=[["7 to 13 days",stale.filter(t=>t.d<14).length,"var(--r1)"],["14 to 29 days",stale.filter(t=>t.d>=14&&t.d<30).length,"var(--r2)"],["30 days or more",stale.filter(t=>t.d>=30).length,"var(--r3)"]];
+  document.getElementById("age").innerHTML=b.map(x=>x[1]?`<div style="flex:${x[1]};background:${x[2]}">${x[1]}</div>`:"").join("");
+  document.getElementById("legend").innerHTML=b.map(x=>`<span><svg width="10" height="10"><rect width="10" height="10" rx="2" fill="${x[2]}"/></svg> ${x[0]}</span>`).join("");
+  const lane=(title,arr)=>`<div class="card"><h2>${title}</h2><div class="big">${arr.length}</div> <span class="sub">waiting</span>${count(arr,"category").slice(0,3).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${v}</b></div>`).join("")||'<div class="empty">Nothing waiting.</div>'}</div>`;
+  document.getElementById("lanes").innerHTML=
+    lane("Buildings",stale.filter(t=>t.counterparty_type!=="Contractor"))+
+    lane("Contractors",stale.filter(t=>t.counterparty_type==="Contractor"));
+  const top=[...stale].sort((a,b)=>b.score-a.score).slice(0,6);
+  document.getElementById("top").innerHTML=top.length?
+    `<table><thead><tr><th>Building</th><th>Subject</th><th>From</th><th>Days</th><th></th></tr></thead><tbody>`+
+    top.map(t=>`<tr><td>${esc(t.building)}</td><td>${esc(t.subject)}</td><td>${esc(t.counterparty)}</td><td class="n ${t.d>=30?"r":t.d>=14?"o":""}">${t.d}</td><td><a href="${esc(t.link||"#")}">Open</a></td></tr>`).join("")+`</tbody></table>`
+    :'<div class="empty">Nothing has been waiting 7 days or more. Good week.</div>';
+  const hot=(title,arr,key)=>{const c=count(arr,key).slice(0,3),mx=c[0]?c[0][1]:1;
+    return `<div class="card"><h2>${title}</h2>${c.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><b>${v}</b></div>`).join("")||'<div class="empty">None.</div>'}</div>`};
+  document.getElementById("hot").innerHTML=hot("Top buildings",stale,"building")+hot("Top contractors",stale.filter(t=>t.counterparty_type==="Contractor"),"counterparty");
+  document.getElementById("def").textContent="Stale means the thread is open, the last message came from the other party, and nobody has replied for 7 calendar days or more. Threads where you replied last ("+waiting.length+" right now) are excluded. Priority ranks days silent, then adds weight for safety, compliance and insurance topics and for committee or contractor senders.";
+}
+
+function setRows(rows){
+  ROWS=rows;
+  const ms=["All managers",...[...new Set(rows.map(r=>r.manager))].sort()];
+  const sel=document.getElementById("mgr");sel.innerHTML=ms.map(m=>`<option>${esc(m)}</option>`).join("");
+  render();
+}
+document.getElementById("mgr").addEventListener("change",render);
+document.getElementById("csv").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{setRows(parseCSV(rd.result))}catch(err){alert("Could not read that CSV. Check the column names match the sample.")}};
+  rd.readAsText(f);
+});
+setRows(sample());
+</script>
+</body>
+</html>

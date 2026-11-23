@@ -1,52 +1,51 @@
-# Advance Strata manager daily email brief
+# OC Corporate Manager Dashboard
 
-**Documentation version: v0.1 · 10 November 2026 · Draft for review**
+Tools for owners corporation managers to track correspondence and outstanding work. The first deliverable is the **Advance Strata Newsletter**, a daily or weekly HTML brief that brings open requests, recent progress, upcoming events and items needing attention into one view.
 
-This repository records the product definition for a manager-specific daily email brief derived exclusively from Outlook email. v0.1 documents the proposed product; it is not a working integration or a validated pilot.
+The newsletter renderer and backlog workflow are implemented. A standalone dashboard app is planned. The mailbox integration and pilot remain documented proposals.
 
-## Start here
+![Fictional newsletter showing the four summary cards, open correspondence, upcoming events and peer mail](docs/dashboard-preview.png)
 
-- [Development specification](docs/development-specification.md): scope, Mermaid diagrams, extraction contract, display rules, evaluation, and rollout decisions.
-- [Decision log](docs/decisions.md): agreed constraints, proposed defaults, and questions still to resolve.
-- [Review template](docs/review-template.md): a fictional example and a blank manager-review record.
-- [Changelog](CHANGELOG.md): readable descriptions of version milestones.
+## Try the demo
 
-Mermaid diagrams are stored inside Markdown code blocks. GitHub renders them in Markdown; another editor needs Mermaid preview support. Raw Markdown remains readable without a diagram renderer.
+Download or clone the repository and open [the fictional dashboard](templates/dashboard/index.html) in a browser. Click a summary card to inspect its register, filter correspondence by issue, or switch between the two fictional account snapshots.
 
-## Version control workflow
+To regenerate the preview and run the checks, use Node.js 24 from the repository root. No package installation is required.
 
-1. Create a branch for a change, for example `codex/refine-date-rules`.
-2. Edit the specification and update affected requirement IDs and decisions.
-3. Record the reason and impact in `CHANGELOG.md` under **Unreleased**.
-4. Review the changes with the product owner; use a pull request if a remote repository is later configured.
-5. Commit a coherent change with a descriptive message.
-6. At an agreed milestone, update the document version and create an annotated Git tag. Keep published milestone tags fixed; corrections receive a new version.
-
-Suggested milestones:
-
-| Version | Meaning |
-| --- | --- |
-| v0.1 | Initial product definition, extraction rules, and pilot design; not approved or validated |
-| v0.2 | Rules reviewed with a participating manager |
-| v0.3 | Pilot specification and access arrangements agreed |
-| v1.0 | Pilot validated against agreed acceptance gates |
-
-Git history records individual changes; the changelog explains milestones. A tag marks an exact repository snapshot. A tag does not establish product approval.
-
-## Repository boundaries
-
-Keep fictional examples and product documentation here. Keep real email bodies, attachments, addresses of residents, review exports, secrets, and access tokens in an approved restricted evidence store. This repository uses evidence reference IDs rather than real mailbox content.
-
-There is no remote publishing or scheduled email delivery implied by this setup. Company rollout requires its own access and deployment decisions.
-
-## Local Git tooling
-
-This workspace uses an official portable Git for Windows copy at `tools/mingit/cmd/git.exe` because Git was not found on the command path. The `tools` directory is ignored by Git. From PowerShell in this folder:
-
-```powershell
-& .\tools\mingit\cmd\git.exe status
-& .\tools\mingit\cmd\git.exe log --oneline --decorate
-& .\tools\mingit\cmd\git.exe diff
+```sh
+node templates/dashboard/render-sample.mjs
+node --test templates/dashboard/open-backlog.test.mjs templates/dashboard/issue-types.test.mjs
 ```
 
-The initial automated documentation commit uses the local identity `Codex <codex@localhost>`; this is not a company email account or an attribution to the user. Set your own repository-local Git identity before making personal commits. No global Git settings are changed by the setup.
+## How it works
+
+- **Four summary cards** show Selected open threads, Messages scanned, Upcoming dated events and Items with attention signals in that order.
+- **Open correspondence** carries unresolved requests across daily and weekly reporting windows. **Open for** uses the earliest evidenced outstanding request. **Latest email** shows the latest supporting message.
+- **Issue filters** work across Open correspondence, All messages and Peer OC managers. A record can match more than one issue.
+- **Peer OC managers** lists qualifying received correspondence from the reporting period. These messages are already included in Messages scanned.
+- **Source details** records coverage and inference limits. Real snapshots link directly to supporting Outlook messages when links are available.
+
+The project uses JavaScript ES modules and Node.js for rendering and backlog updates, with HTML, CSS and browser JavaScript for dashboard interactions. See the [renderer](templates/dashboard/render-newsletter.mjs), [design stylesheet](templates/dashboard/newsletter-design.css) and [original visual reference](templates/dashboard/projectDashboard.html).
+
+## Project documentation
+
+| Document | What it covers |
+| --- | --- |
+| [Development specification](docs/development-specification.md) | Product scope, evidence rules, process diagrams and pilot criteria |
+| [Backlog workflow](docs/backlog-workflow.md) | Stable matter IDs, carry-over, closure evidence and ledger updates |
+| [Issue filters](docs/issue-filters.md) | Classification rules and filter behaviour |
+| [Decision log](docs/decisions.md) | Agreed decisions and open questions |
+| [Manager review template](docs/review-template.md) | Fictional example and pilot review record |
+| [Changelog](CHANGELOG.md) | Documentation baseline and unreleased changes |
+
+## Version control
+
+GitHub repository name: `oc-corporate-manager-dashboard`.
+
+Track each change on a branch. Update the affected documentation and record user-visible changes under **Unreleased** in the changelog. On GitHub, use Issues for decisions or bugs and pull requests to review changes. The [dashboard checks](.github/workflows/dashboard-checks.yml) run on pushes and pull requests. [GitHub Actions documentation](https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs)
+
+Use annotated tags for agreed milestones. The v0.1 changelog entry records the initial documentation baseline. Future entries can record rule review, pilot approval and pilot validation as they occur.
+
+## Repository data
+
+Keep code, generic documentation and fictional fixtures here. Store real mailbox content, source links, generated newsletters, review exports and per-mailbox ledgers in an authorised restricted location outside the repository. Review the files and Git history before sharing the repository.

@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Outlook newsletter dashboard</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet"><style>
+:root{--bg:#f4f6f6;--card:#fff;--ink:#1c2830;--mute:#5d6b74;--line:#d9e0e3;--teal:#0e6a76;--amber:#c27a00;--red:#b3261E;--r1:#0e6a76;--r2:#c27a00;--r3:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11181c;--card:#1a242a;--ink:#e6ecef;--mute:#92a1aa;--line:#2b3942;--teal:#4fb8c6;--amber:#e0a030;--red:#f0776e;--r1:#4fb8c6;--r2:#e0a030;--r3:#f0776e}}
+:root[data-theme="dark"]{--bg:#11181c;--card:#1a242a;--ink:#e6ecef;--mute:#92a1aa;--line:#2b3942;--teal:#4fb8c6;--amber:#e0a030;--red:#f0776e;--r1:#4fb8c6;--r2:#e0a030;--r3:#f0776e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 56px}
+h1{font:600 30px/1.15 Fraunces,Georgia,serif;margin:0 0 4px}
+h2{font-size:17px;font-weight:600;margin:0 0 10px}
+.sub{color:var(--mute);margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
+.btn:hover,select:hover{border-color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.tile b{display:block;font:600 34px/1.1 Fraunces,Georgia,serif}
+.tile span{color:var(--mute);font-size:13px}
+.tile.hot b{color:var(--red)}
+section{margin-bottom:28px}
+.ageing{display:flex;height:34px;border-radius:6px;overflow:hidden;background:var(--line)}
+.ageing div{display:flex;align-items:center;padding:0 10px;color:#fff;font-weight:600;font-size:13px;min-width:0;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:6px}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+.card .big{font:600 28px/1 Fraunces,Georgia,serif}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);font-size:14px;vertical-align:top}
+th{border-top:0;color:var(--mute);font-weight:500;font-size:13px}
+td.n{font-weight:600;white-space:nowrap}
+td.n.o{color:var(--r2)}td.n.r{color:var(--r3)}
+a{color:var(--teal);font-weight:500}
+.hs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.hb{display:grid;grid-template-columns:1fr 90px 28px;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.hb i{display:block;height:8px;border-radius:4px;background:var(--teal)}
+.note{color:var(--mute);font-size:13px;max-width:70ch}
+.empty{padding:12px;color:var(--mute)}
+main{max-width:1200px;padding:16px 16px 20px}
+h1{font-size:24px}
+.bar{margin-bottom:12px}
+.tiles{grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.tile{padding:10px 14px}
+.tile b{font-size:28px}
+section{margin-bottom:12px}
+h2{font-size:15px;margin-bottom:6px}
+.ageing{height:26px}
+.legend{margin-top:4px}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+.cols section:last-child{margin-bottom:0}
+.lanes,.hs{grid-template-columns:1fr 1fr;gap:10px}
+.card{padding:10px 12px}
+.card h2{font-size:14px}
+.card .big{font-size:22px;display:inline}
+table{min-width:0}
+th,td{padding:7px 10px;font-size:13px}
+.row{padding:3px 0;font-size:13px}
+.hb{grid-template-columns:1fr 50px 22px;padding:2px 0;font-size:13px}
+.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{font-size:12px;margin:0}
+@media (max-width:860px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.lanes,.hs{grid-template-columns:1fr}table{min-width:520px}}
+@page{size:A4 landscape;margin:10mm}
+@media print{body{background:#fff}main{max-width:none;padding:0}.btn,select,label.sub{display:none}}
+
+
+.btn{text-decoration:none;display:inline-block}.eyebrow{font-size:11px;letter-spacing:1px;color:var(--mute);margin:0 0 4px}.sub{font-size:13px}.context{margin:0 0 12px;max-width:none}.cols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.stack .card{margin-bottom:10px}.card h3{font-size:13px;margin:0 0 4px}.card p{font-size:12px;color:var(--mute);margin:4px 0}.card .source{font-size:12px}.card time{font-size:11px;color:var(--mute)}.source{white-space:nowrap}td small{display:block;color:var(--mute);font-size:11px;margin-top:3px}.section-meta{font-size:12px;color:var(--mute);margin:0 0 6px}.note.block{max-width:none;margin:8px 0 12px}.detail-register{margin-top:16px}.detail-register summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--teal)}.detail-register details{padding:12px 0;border-top:1px solid var(--line)}.register-item{padding:10px 0;border-bottom:1px solid var(--line)}.register-item h3{font-size:13px;margin:0}.register-item p{margin:3px 0;font-size:12px}.ageing div{print-color-adjust:exact}.notice{border-left:3px solid var(--teal);padding-left:10px}.muted{color:var(--mute)}@media(max-width:860px){.cols{grid-template-columns:1fr}.bar{align-items:start}.stack{min-width:0}}@media print{.detail-register{display:none}.card,.wrap{break-inside:avoid}.context,.note.block{font-size:10px}.source{font-size:10px}.cols{grid-template-columns:1.5fr 1fr}.stack .card{padding:7px 9px}.card p{font-size:10px}.card h3{font-size:11px}th,td{font-size:11px;padding:5px 7px}h2{font-size:13px}a{color:var(--teal)}}
+
+/* Newsletter design layer. Keep the supplied projectDashboard.html unchanged. */
+:root{--blue:#285ba5;--violet:#7050a0;--olive:#526b2d;--amber:#946000;--r2:#946000;--teal-soft:#eaf5f3;--blue-soft:#edf3fc;--violet-soft:#f3eef9;--amber-soft:#fff5e4;--red-soft:#fceeed}
+body{font-size:16px;font-weight:700;line-height:1.5}
+h1{font-size:28px}
+h2{font-size:17px;font-weight:700;letter-spacing:-.2px}
+strong,b{font-weight:700}
+.eyebrow{font-size:12px;font-weight:700;color:var(--teal)}
+.sub{font-size:14px;font-weight:700}
+.bar{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.btn{font-size:14px;font-weight:700;border-radius:8px}
+.btn:hover{background:var(--teal-soft)}
+.tile{--accent:var(--teal);--tint:var(--teal-soft);background:var(--tint);border-color:var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:12px 14px;box-shadow:0 2px 6px #182c3b05}
+.tile:nth-child(2){--accent:var(--blue);--tint:var(--blue-soft)}
+.tile:nth-child(3){--accent:var(--violet);--tint:var(--violet-soft)}
+.tile:nth-child(4){--accent:var(--amber);--tint:var(--amber-soft)}
+.tile b,.tile.hot b{font-size:34px;color:var(--accent)}
+.tile span{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-top:5px;line-height:1.35}
+.metric-tile{position:relative;padding-right:34px;text-decoration:none;color:var(--ink)}
+.metric-tile .metric-arrow{position:absolute;top:12px;right:12px;margin:0;color:var(--accent);font-size:28px;line-height:1}
+.metric-tile:hover{box-shadow:0 0 0 1px var(--accent)}
+.metric-tile:hover .metric-label{text-decoration:underline;text-underline-offset:3px}
+.metric-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.metric-dialog{width:min(940px,calc(100% - 24px));max-height:85dvh;padding:0;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 48px #101d3266}
+.metric-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.metric-dialog::backdrop{background:#16243280}
+.metric-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.metric-dialog-header h2{margin:0}
+.metric-dialog-content{padding:14px 16px;overflow:auto;overscroll-behavior:contain}
+@media print{.metric-tile .metric-arrow,.metric-dialog[open]{display:none}.metric-tile:hover .metric-label{text-decoration:none}}
+.note,.section-meta{font-size:13px;font-weight:700;line-height:1.55}
+.context{margin-bottom:16px}
+.ageing{height:30px;border-radius:8px}
+.ageing div{font-size:14px;font-weight:700;color:#fff}
+.legend{font-size:13px;font-weight:700;gap:8px 16px;margin-top:7px}
+.cols{gap:20px}
+.cols section{margin-bottom:18px}
+.wrap{border-radius:10px;box-shadow:0 3px 12px #182c3b06}
+th{background:var(--teal-soft);color:var(--teal);font-size:13px;font-weight:700}
+td{font-size:14px;font-weight:700;line-height:1.45}
+th,td{padding:10px}
+td small{font-size:12px;font-weight:700;line-height:1.45;margin-top:5px}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--bg) 50%,var(--card))}
+tbody tr:hover{background:var(--teal-soft)}
+.mail-filters{display:flex;flex-wrap:wrap;align-items:end;gap:8px;padding:10px;margin:0 0 8px;background:var(--teal-soft);border:1px solid var(--line);border-radius:8px}
+.mail-filters[hidden]{display:none}
+.issue-label{color:var(--teal);font-size:12px}
+.show-all{margin-top:8px}
+[data-show-all][hidden],[data-filter-fallback][hidden]{display:none}
+.mail-filters label{display:grid;flex:1 1 115px;gap:3px;min-width:0;font-size:12px;color:var(--teal)}
+.mail-filters .mail-search{flex-basis:215px}
+.mail-filters input,.mail-filters select{width:100%;min-width:0;height:36px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+.mail-filters .btn{min-height:36px;padding:6px 8px;font-size:13px}
+.mail-filters .btn:disabled{color:var(--mute);cursor:default}
+.mail-filters :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+summary+.mail-filters{margin-top:8px}
+@media print{.mail-filters{display:none}}
+.age-badge{display:inline-block;border-radius:6px;padding:3px 7px;background:var(--line);color:var(--ink);font-weight:700}
+.age-0{background:var(--teal-soft);color:var(--teal)}
+.age-1{background:color-mix(in srgb,var(--olive) 12%,var(--card));color:var(--olive)}
+.age-2{background:var(--amber-soft);color:var(--amber)}
+.age-3{background:var(--red-soft);color:var(--red)}
+.card{border-radius:10px;box-shadow:0 3px 12px #182c3b06;padding:12px 14px}
+.card h3{font-size:15px;font-weight:700;line-height:1.4;margin-bottom:6px}
+.card p{font-size:14px;font-weight:700;line-height:1.5;margin:6px 0;color:var(--ink)}
+.card time{font-size:12px;font-weight:700}
+a,.source,.card .source{font-size:13px;font-weight:700;text-underline-offset:3px}
+.source{white-space:normal}
+.events-section h2{color:var(--violet)}
+.events-section .card{background:var(--violet-soft);border-left:4px solid var(--violet)}
+.signals-section h2{color:var(--amber)}
+.signals-section .card{background:var(--amber-soft);border-left:4px solid var(--amber)}
+.notice{background:var(--teal-soft);padding:10px 12px;border-radius:0 8px 8px 0}
+.progress-section .card{border-left:4px solid var(--teal)}
+.peer-section{margin-top:18px}
+.peer-section h2{color:var(--blue);display:flex;align-items:center;gap:8px}
+.peer-section th{background:var(--blue-soft);color:var(--blue)}
+.section-count{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--blue-soft);font-size:13px;line-height:1.5}
+.peer-overflow{margin-top:8px}
+.peer-overflow summary{cursor:pointer;color:var(--blue);font-size:13px;padding:4px 0}
+.peer-overflow[open] summary{margin-bottom:8px}
+.detail-register summary{font-size:15px;font-weight:700}
+.register-item h3{font-size:15px;font-weight:700}
+.register-item p{font-size:14px;font-weight:700}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#91b8fa;--violet:#c5acf0;--olive:#b3ca8b;--amber:#e0a030;--r2:#e0a030;--teal-soft:#1b3338;--blue-soft:#202f45;--violet-soft:#30283f;--amber-soft:#382f21;--red-soft:#3c272a}:root:not([data-theme="light"]) .ageing div{color:#11181c}}
+:root[data-theme="dark"]{--blue:#91b8fa;--violet:#c5acf0;--olive:#b3ca8b;--amber:#e0a030;--r2:#e0a030;--teal-soft:#1b3338;--blue-soft:#202f45;--violet-soft:#30283f;--amber-soft:#382f21;--red-soft:#3c272a}
+:root[data-theme="dark"] .ageing div{color:#11181c}
+@media(max-width:560px){h1{font-size:25px}.tiles{gap:8px}.tile{padding:10px}.tile b{font-size:30px}.tile span{font-size:13px}.ctl{gap:6px}.cols{gap:14px}}
+@media print{:root{--bg:#fff;--card:#fff;--ink:#1c2830;--mute:#5d6b74;--line:#d9e0e3;--teal:#0e6a76;--amber:#946000;--red:#b3261e;--blue:#285ba5;--violet:#7050a0;--olive:#526b2d;--teal-soft:#eaf5f3;--blue-soft:#edf3fc;--violet-soft:#f3eef9;--amber-soft:#fff5e4;--red-soft:#fceeed;--r1:#0e6a76;--r2:#946000;--r3:#b3261e}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.tile,.card,.wrap{box-shadow:none}.bar{padding-bottom:6px}.tile{padding:7px 10px}.tile b{font-size:28px}.tile span{font-size:12px}.ageing{height:24px}h1{font-size:24px}.legend,.section-meta{font-size:11px}.age-badge{padding:1px 4px}}
+
+@media print{:root:not([data-theme="light"]) .ageing div,:root[data-theme="dark"] .ageing div{color:#fff}}
+
+@media print{.context,.note.block{font-size:10px}.source,.card .source{font-size:10px}.cols{grid-template-columns:1.5fr 1fr}.stack .card{padding:7px 9px}.card p{font-size:10px}.card h3{font-size:11px}th,td{font-size:11px;padding:5px 7px}h2{font-size:13px}}</style><style>.account-switcher{max-width:1200px;margin:0 auto;padding:16px 16px 0}.account-switcher .ctl{align-items:center}.account-switcher label{font-weight:700}.account-switcher select{max-width:100%;min-width:240px;font-weight:700}.account-switcher .note{max-width:none;margin:8px 0 0}.account-switcher select:focus-visible{outline:3px solid var(--teal);outline-offset:3px}@media(max-width:560px){.account-switcher .ctl{align-items:stretch;flex-direction:column}.account-switcher select{min-width:0;width:100%}}@media print{.account-switcher{display:none}}</style></head><body><nav class="account-switcher" aria-label="Newsletter account"><div class="ctl"><label for="newsletter-account">Account</label><select id="newsletter-account"><option value="sample" selected>Sample manager · manager@example.test</option><option value="test">Test account (fictional) · support@example.test</option></select></div><p class="note" id="account-summary" aria-live="polite"></p></nav><div id="account-view"></div><template id="account-sample" data-label="Sample manager" data-summary="Fictional layout preview · first account"><main>
+<div class="bar"><div><p class="eyebrow">ADVANCE STRATA · WEEKLY NEWSLETTER · FICTIONAL SAMPLE</p><h1>Sample manager’s weekly brief</h1><p class="sub">5–11 November 2026</p></div></div>
+<div class="tiles"><a class="tile metric-tile" href="#open-title" data-metric-detail="[data-preview-limit]" data-metric-style="" title="Email-inferred source items; conversation grouping is unavailable"><b>5</b><span class="metric-label">Selected open threads</span><span class="metric-arrow" aria-hidden="true">›</span></a><a class="tile metric-tile" href="#source-register" data-metric-detail="#source-register" data-metric-style=""><b>10</b><span class="metric-label">Messages scanned</span><span class="metric-arrow" aria-hidden="true">›</span></a><a class="tile metric-tile" href="#events-title" data-metric-detail="#all-events" data-metric-style="events-section"><b>2</b><span class="metric-label">Upcoming dated events</span><span class="metric-arrow" aria-hidden="true">›</span></a><a class="tile metric-tile" href="#signals-title" data-metric-detail="#all-signals" data-metric-style="signals-section"><b>2</b><span class="metric-label">Items with attention signals</span><span class="metric-arrow" aria-hidden="true">›</span></a></div>
+<section aria-labelledby="age-title"><h2 id="age-title">Time open</h2><div class="ageing" aria-label="Open duration of carried outstanding matters"><div style="flex:1;background:var(--r1)">1</div><div style="flex:2;background:var(--olive)">2</div><div style="flex:1;background:var(--r2)">1</div><div style="flex:1;background:var(--r3)">1</div></div><div class="legend"><span><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="var(--r1)"/></svg> Under 1 day · 1</span><span><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="var(--olive)"/></svg> 1–under 4 days · 2</span><span><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="var(--r2)"/></svg> 4–under 8 days · 1</span><span><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="var(--r3)"/></svg> 8+ days · 1</span></div></section>
+<div class="cols"><div><section aria-labelledby="open-title" data-mail-table data-preview-limit="5"><h2 id="open-title">Open correspondence</h2><div class="mail-filters" role="group" aria-label="Filter open correspondence" hidden>
+    <label class="mail-search">Search emails<input type="search" placeholder="Subject, sender, building or reference"></label>
+    <label>Issue<select data-filter-key="issueTypes"><option value="">All issues</option><option value="maintenance">Maintenance issue</option><option value="new-proposal">New proposal</option><option value="general-enquiry">General enquiry</option><option value="oc-certificate-review">OC certificate review</option><option value="agm-doc-pack-review">AGM Doc pack review</option><option value="invoice-pending-payment">Invoice pending payment</option><option value="agm-meeting">AGM meeting</option><option value="other">Other</option></select></label><label>Building<select data-filter-key="building"><option value="">All buildings</option><option value="Acacia Place">Acacia Place</option><option value="Banksia Court">Banksia Court</option><option value="Harbour Gardens">Harbour Gardens</option><option value="Riverwalk">Riverwalk</option><option value="The Ferns">The Ferns</option></select></label><label>Open for<select data-filter-key="ageBand"><option value="">All durations</option><option value="0">Under 1 day</option><option value="1">1–under 4 days</option><option value="2">4–under 8 days</option><option value="3">8+ days</option></select></label>
+    <button type="button" class="btn" data-clear-filters disabled>Clear filters</button>
+  </div><p class="section-meta" data-mail-count role="status">5 of 5 shown</p><div class="wrap" role="region" aria-label="Open correspondence" tabindex="0"><table><thead><tr><th scope="col">Building</th><th scope="col">Subject</th><th scope="col">Latest email</th><th scope="col">Open for</th><th scope="col">Source</th></tr></thead><tbody><tr data-mail-row data-issue-types="maintenance new-proposal" data-building="Harbour Gardens" data-age-band="3"><td data-mail-search><strong>Harbour Gardens</strong></td><td data-mail-search>Confirm foyer lighting quote<small class="issue-label">Maintenance issue · New proposal</small><span hidden>F01</span></td><td data-mail-search><time datetime="2026-11-01T22:00:00Z">2 Nov, 9:00 am AEDT</time><small>Sample committee chair</small></td><td class="n r"><span class="age-badge age-3" title="At least this long; original request may predate the available evidence">≥9d</span></td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="maintenance" data-building="Banksia Court" data-age-band="2"><td data-mail-search><strong>Banksia Court</strong></td><td data-mail-search>Arrange roof inspection<small class="issue-label">Maintenance issue</small><span hidden>F02</span></td><td data-mail-search><time datetime="2026-11-05T00:30:00Z">5 Nov, 11:30 am AEDT</time><small>Sample contractor</small></td><td class="n o"><span class="age-badge age-2" title="At least this long; original request may predate the available evidence">≥6d</span></td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="maintenance" data-building="The Ferns" data-age-band="1"><td data-mail-search><strong>The Ferns</strong></td><td data-mail-search>Review garden maintenance scope<small class="issue-label">Maintenance issue</small><span hidden>F03</span></td><td data-mail-search><time datetime="2026-11-08T23:00:00Z">9 Nov, 10:00 am AEDT</time><small>Sample owner</small></td><td class="n "><span class="age-badge age-1" title="At least this long; original request may predate the available evidence">≥2d</span></td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="agm-meeting" data-building="Riverwalk" data-age-band="1"><td data-mail-search><strong>Riverwalk</strong></td><td data-mail-search>Confirm annual meeting agenda<small class="issue-label">AGM meeting</small><span hidden>F04</span></td><td data-mail-search><time datetime="2026-11-10T01:00:00Z">10 Nov, 12:00 pm AEDT</time><small>Sample secretary</small></td><td class="n "><span class="age-badge age-1" title="At least this long; original request may predate the available evidence">≥1d</span></td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="general-enquiry" data-building="Acacia Place" data-age-band="0"><td data-mail-search><strong>Acacia Place</strong></td><td data-mail-search>Approve visitor parking notice<small class="issue-label">General enquiry</small><span hidden>F05</span></td><td data-mail-search><time datetime="2026-11-11T00:00:00Z">11 Nov, 11:00 am AEDT</time><small>Sample building manager</small></td><td class="n "><span class="age-badge age-0" title="At least this long; original request may predate the available evidence">≥2h</span></td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-empty hidden><td colspan="5">No emails match your filters.</td></tr></tbody></table></div></section><section class="progress-section"><h2>This week’s updates</h2><div class="card"><p>Harbour Gardens · Revised lighting quote received; committee approval is still pending. · <span class="muted">Source unavailable</span></p></div></section></div>
+<div><section class="events-section" aria-labelledby="events-title"><h2 id="events-title">Upcoming events &amp; meetings</h2><p class="section-meta">Next 30 days · 2 of 2</p><div class="stack"><article class="card"><h3>12 NOV · 10:00 am · Roof inspection</h3><p>Banksia Court · Contractor visit; access confirmation pending.</p><span class="muted">Source unavailable</span></article><article class="card"><h3>18 NOV · 6:00 pm · Annual general meeting</h3><p>Riverwalk · Sample meeting date; agenda confirmation pending.</p><span class="muted">Source unavailable</span></article></div></section><section class="signals-section" aria-labelledby="signals-title"><h2 id="signals-title">Needs attention</h2><p class="section-meta">2 of 2 shown</p><div class="stack"><article class="card"><h3>Banksia Court · Arrange roof inspection</h3><p>Access arrangements remain to be confirmed.</p><time datetime="2026-11-05T00:30:00Z">5 Nov, 11:30 am AEDT</time> · <span class="muted">Source unavailable</span></article><article class="card"><h3>Harbour Gardens · Confirm foyer lighting quote</h3><p>A revised quote was requested; approval is not established.</p><time datetime="2026-11-01T22:00:00Z">2 Nov, 9:00 am AEDT</time> · <span class="muted">Source unavailable</span></article></div></section></div></div>
+<section class="peer-section" aria-labelledby="peer-title" data-mail-table data-preview-limit="5"><h2 id="peer-title">Peer OC managers <span class="section-count">1</span></h2><div class="mail-filters" role="group" aria-label="Filter peer OC managers" hidden>
+    <label class="mail-search">Search emails<input type="search" placeholder="Subject or sender"></label>
+    <label>Issue<select data-filter-key="issueTypes"><option value="">All issues</option><option value="maintenance">Maintenance issue</option><option value="new-proposal">New proposal</option><option value="general-enquiry">General enquiry</option><option value="oc-certificate-review">OC certificate review</option><option value="agm-doc-pack-review">AGM Doc pack review</option><option value="invoice-pending-payment">Invoice pending payment</option><option value="agm-meeting">AGM meeting</option><option value="other">Other</option></select></label>
+    <button type="button" class="btn" data-clear-filters disabled>Clear filters</button>
+  </div><p class="section-meta" data-mail-count role="status">1 of 1 shown</p><div class="wrap" role="region" aria-label="Emails from peer OC managers" tabindex="0"><table><thead><tr><th scope="col">From</th><th scope="col">Email</th><th scope="col">Received</th><th scope="col">Source</th></tr></thead><tbody><tr data-mail-row data-peer-message="F08" data-issue-types="agm-doc-pack-review"><td data-mail-search>Sample OC manager</td><td data-mail-search>AGM document pack review<small class="issue-label">AGM Doc pack review</small></td><td>11 Nov, 11:30 am AEDT</td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-empty hidden><td colspan="4">No emails match your filters.</td></tr></tbody></table></div><button type="button" class="btn show-all" data-show-all hidden>Show all</button></section>
+<div class="detail-register"><details id="source-details"><summary>Source details</summary><p class="note block">Design preview · All content is fictional. Selected open threads counts selected email source items, not distinct conversations. No mailbox has been scanned.</p><p class="note block">Open status and attention signals are illustrative email inferences. Dates and progress are fictional.</p><p class="note block">As at 11 Nov, 1:00 pm AEDT. Fixed snapshot; no automatic refresh. Open status is inferred from email. Open duration is measured from the earliest evidenced outstanding request and does not reset on a reply. ≥ marks a minimum age where the original opening date is unknown. Latest email is shown separately. Age colours show open duration, not severity. Physical completion and payment receipt are unverified. Email links open the supporting message directly in Outlook.</p></details><details id="full-open"><summary>All open items · 5</summary><article class="register-item"><h3>F01 · Harbour Gardens · Confirm foyer lighting quote</h3><p>Fictional example of an inferred open source item.</p><p>Open for ≥9d · Since 2 Nov, 9:00 am AEDT</p><p>Latest email: 2 Nov, 9:00 am AEDT · Sample committee chair · <span class="muted">Source unavailable</span></p></article><article class="register-item"><h3>F02 · Banksia Court · Arrange roof inspection</h3><p>Fictional example of an inferred open source item.</p><p>Open for ≥6d · Since 5 Nov, 11:30 am AEDT</p><p>Latest email: 5 Nov, 11:30 am AEDT · Sample contractor · <span class="muted">Source unavailable</span></p></article><article class="register-item"><h3>F03 · The Ferns · Review garden maintenance scope</h3><p>Fictional example of an inferred open source item.</p><p>Open for ≥2d · Since 9 Nov, 10:00 am AEDT</p><p>Latest email: 9 Nov, 10:00 am AEDT · Sample owner · <span class="muted">Source unavailable</span></p></article><article class="register-item"><h3>F04 · Riverwalk · Confirm annual meeting agenda</h3><p>Fictional example of an inferred open source item.</p><p>Open for ≥1d · Since 10 Nov, 12:00 pm AEDT</p><p>Latest email: 10 Nov, 12:00 pm AEDT · Sample secretary · <span class="muted">Source unavailable</span></p></article><article class="register-item"><h3>F05 · Acacia Place · Approve visitor parking notice</h3><p>Fictional example of an inferred open source item.</p><p>Open for ≥2h · Since 11 Nov, 11:00 am AEDT</p><p>Latest email: 11 Nov, 11:00 am AEDT · Sample building manager · <span class="muted">Source unavailable</span></p></article></details><details id="source-register" data-mail-table><summary>All messages · 10</summary><div class="mail-filters" role="group" aria-label="Filter source messages" hidden>
+    <label class="mail-search">Search emails<input type="search" placeholder="Subject, sender or reference"></label>
+    <label>Issue<select data-filter-key="issueTypes"><option value="">All issues</option><option value="maintenance">Maintenance issue</option><option value="new-proposal">New proposal</option><option value="general-enquiry">General enquiry</option><option value="oc-certificate-review">OC certificate review</option><option value="agm-doc-pack-review">AGM Doc pack review</option><option value="invoice-pending-payment">Invoice pending payment</option><option value="agm-meeting">AGM meeting</option><option value="other">Other</option></select></label><label>Folder<select data-filter-key="folder"><option value="">All folders</option><option value="Sample inbox">Sample inbox</option></select></label>
+    <button type="button" class="btn" data-clear-filters disabled>Clear filters</button>
+  </div><p class="section-meta" data-mail-count role="status">10 of 10 source messages</p><div class="wrap"><table><thead><tr><th scope="col">Reference / folder</th><th scope="col">Email</th><th scope="col">Review note</th><th scope="col">Source</th></tr></thead><tbody><tr data-mail-row data-issue-types="maintenance new-proposal" data-folder="Sample inbox"><td data-mail-search>F01 · Sample inbox<small>2 Nov, 9:00 am AEDT</small></td><td data-mail-search>Confirm foyer lighting quote<small>Sample committee chair</small><small class="issue-label">Maintenance issue · New proposal</small></td><td>Fictional example of an inferred open source item.</td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="maintenance" data-folder="Sample inbox"><td data-mail-search>F02 · Sample inbox<small>5 Nov, 11:30 am AEDT</small></td><td data-mail-search>Arrange roof inspection<small>Sample contractor</small><small class="issue-label">Maintenance issue</small></td><td>Fictional example of an inferred open source item.</td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="maintenance" data-folder="Sample inbox"><td data-mail-search>F03 · Sample inbox<small>9 Nov, 10:00 am AEDT</small></td><td data-mail-search>Review garden maintenance scope<small>Sample owner</small><small class="issue-label">Maintenance issue</small></td><td>Fictional example of an inferred open source item.</td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="agm-meeting" data-folder="Sample inbox"><td data-mail-search>F04 · Sample inbox<small>10 Nov, 12:00 pm AEDT</small></td><td data-mail-search>Confirm annual meeting agenda<small>Sample secretary</small><small class="issue-label">AGM meeting</small></td><td>Fictional example of an inferred open source item.</td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="general-enquiry" data-folder="Sample inbox"><td data-mail-search>F05 · Sample inbox<small>11 Nov, 11:00 am AEDT</small></td><td data-mail-search>Approve visitor parking notice<small>Sample building manager</small><small class="issue-label">General enquiry</small></td><td>Fictional example of an inferred open source item.</td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="maintenance" data-folder="Sample inbox"><td data-mail-search>F06 · Sample inbox<small>11 Nov, 9:00 am AEDT</small></td><td data-mail-search>Inspection date advised<small>Sample contractor</small><small class="issue-label">Maintenance issue</small></td><td>Fictional dated event.</td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="agm-meeting" data-folder="Sample inbox"><td data-mail-search>F07 · Sample inbox<small>11 Nov, 10:00 am AEDT</small></td><td data-mail-search>Meeting arrangements<small>Sample secretary</small><small class="issue-label">AGM meeting</small></td><td>Fictional dated event.</td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="agm-doc-pack-review" data-folder="Sample inbox"><td data-mail-search>F08 · Sample inbox<small>11 Nov, 11:30 am AEDT</small></td><td data-mail-search>AGM document pack review<small>Sample OC manager</small><small class="issue-label">AGM Doc pack review</small></td><td>Fictional internal correspondence for the peer section preview.</td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="maintenance invoice-pending-payment" data-folder="Sample inbox"><td data-mail-search>F09 · Sample inbox<small>11 Nov, 11:45 am AEDT</small></td><td data-mail-search>Garden invoice awaiting payment approval<small>Sample contractor</small><small class="issue-label">Maintenance issue · Invoice pending payment</small></td><td>Fictional invoice review.</td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-row data-issue-types="oc-certificate-review" data-folder="Sample inbox"><td data-mail-search>F10 · Sample inbox<small>11 Nov, 12:00 pm AEDT</small></td><td data-mail-search>OC certificate review<small>Sample conveyancer</small><small class="issue-label">OC certificate review</small></td><td>Fictional OC certificate enquiry.</td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-empty hidden><td colspan="4">No emails match your filters.</td></tr></tbody></table></div></details></div>
+<dialog id="metric-dialog" class="metric-dialog" aria-labelledby="metric-dialog-title"><header class="metric-dialog-header"><h2 id="metric-dialog-title"></h2><form method="dialog"><button class="btn" autofocus>Close</button></form></header><div class="metric-dialog-content"></div></dialog></main></template><template id="account-test" data-label="Test account (fictional)" data-summary="Fictional layout preview · independent second-account data"><main>
+<div class="bar"><div><p class="eyebrow">ADVANCE STRATA · WEEKLY NEWSLETTER · FICTIONAL SAMPLE</p><h1>Test manager’s weekly brief</h1><p class="sub">5–11 November 2026</p></div></div>
+<div class="tiles"><a class="tile metric-tile" href="#open-title" data-metric-detail="[data-preview-limit]" data-metric-style="" title="Email-inferred source items; conversation grouping is unavailable"><b>1</b><span class="metric-label">Selected open threads</span><span class="metric-arrow" aria-hidden="true">›</span></a><a class="tile metric-tile" href="#source-register" data-metric-detail="#source-register" data-metric-style=""><b>1</b><span class="metric-label">Messages scanned</span><span class="metric-arrow" aria-hidden="true">›</span></a><a class="tile metric-tile" href="#events-title" data-metric-detail="#all-events" data-metric-style="events-section"><b>0</b><span class="metric-label">Upcoming dated events</span><span class="metric-arrow" aria-hidden="true">›</span></a><a class="tile metric-tile" href="#signals-title" data-metric-detail="#all-signals" data-metric-style="signals-section"><b>0</b><span class="metric-label">Items with attention signals</span><span class="metric-arrow" aria-hidden="true">›</span></a></div>
+<section aria-labelledby="age-title"><h2 id="age-title">Time open</h2><div class="ageing" aria-label="Open duration of carried outstanding matters"><div style="flex:1;background:var(--r3)">1</div></div><div class="legend"><span><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="var(--r1)"/></svg> Under 1 day · 0</span><span><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="var(--olive)"/></svg> 1–under 4 days · 0</span><span><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="var(--r2)"/></svg> 4–under 8 days · 0</span><span><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="var(--r3)"/></svg> 8+ days · 1</span></div></section>
+<div class="cols"><div><section aria-labelledby="open-title" data-mail-table data-preview-limit="5"><h2 id="open-title">Open correspondence</h2><div class="mail-filters" role="group" aria-label="Filter open correspondence" hidden>
+    <label class="mail-search">Search emails<input type="search" placeholder="Subject, sender, building or reference"></label>
+    <label>Issue<select data-filter-key="issueTypes"><option value="">All issues</option><option value="maintenance">Maintenance issue</option><option value="new-proposal">New proposal</option><option value="general-enquiry">General enquiry</option><option value="oc-certificate-review">OC certificate review</option><option value="agm-doc-pack-review">AGM Doc pack review</option><option value="invoice-pending-payment">Invoice pending payment</option><option value="agm-meeting">AGM meeting</option><option value="other">Other</option></select></label><label>Building<select data-filter-key="building"><option value="">All buildings</option><option value="Sample Test Court">Sample Test Court</option></select></label><label>Open for<select data-filter-key="ageBand"><option value="">All durations</option><option value="0">Under 1 day</option><option value="1">1–under 4 days</option><option value="2">4–under 8 days</option><option value="3">8+ days</option></select></label>
+    <button type="button" class="btn" data-clear-filters disabled>Clear filters</button>
+  </div><p class="section-meta" data-mail-count role="status">1 of 1 shown</p><div class="wrap" role="region" aria-label="Open correspondence" tabindex="0"><table><thead><tr><th scope="col">Building</th><th scope="col">Subject</th><th scope="col">Latest email</th><th scope="col">Open for</th><th scope="col">Source</th></tr></thead><tbody><tr data-mail-row data-issue-types="other" data-building="Sample Test Court" data-age-band="3"><td data-mail-search><strong>Sample Test Court</strong></td><td data-mail-search>Sample quote confirmation<small class="issue-label">Other</small><span hidden>TEST-1</span></td><td data-mail-search><time datetime="2026-11-10T02:00:00Z">10 Nov, 1:00 pm AEDT</time><small>Sample test sender</small></td><td class="n r"><span class="age-badge age-3" title="At least this long; original request may predate the available evidence">≥10d</span></td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-empty hidden><td colspan="5">No emails match your filters.</td></tr></tbody></table></div></section></div>
+<div><section class="events-section" aria-labelledby="events-title"><h2 id="events-title">Upcoming events &amp; meetings</h2><p class="section-meta">Next 30 days · 0 of 0</p><div class="stack"><div class="card empty">No upcoming events.</div></div></section><section class="signals-section" aria-labelledby="signals-title"><h2 id="signals-title">Needs attention</h2><p class="section-meta">0 of 0 shown</p><div class="stack"><div class="card empty">No attention items.</div></div></section></div></div>
+<section class="peer-section" aria-labelledby="peer-title" data-mail-table data-preview-limit="5"><h2 id="peer-title">Peer OC managers <span class="section-count">0</span></h2><p class="section-meta">No emails from peer OC managers.</p></section>
+<div class="detail-register"><details id="source-details"><summary>Source details</summary><p class="note block">Fictional second-account preview. No real mailbox has been scanned.</p><p class="note block">Independent fictional test data; the selector does not authorize or connect Outlook accounts.</p><p class="note block">As at 11 Nov, 1:00 pm AEDT. Fixed snapshot; no automatic refresh. Open status is inferred from email. Open duration is measured from the earliest evidenced outstanding request and does not reset on a reply. ≥ marks a minimum age where the original opening date is unknown. Latest email is shown separately. Age colours show open duration, not severity. Physical completion and payment receipt are unverified. Email links open the supporting message directly in Outlook.</p></details><details id="full-open"><summary>All open items · 1</summary><article class="register-item"><h3>TEST-1 · Sample Test Court · Sample quote confirmation</h3><p>Fictional request awaiting confirmation.</p><p>Open for ≥10d · Since 1 Nov, 1:00 pm AEDT</p><p>Latest email: 10 Nov, 1:00 pm AEDT · Sample test sender · <span class="muted">Source unavailable</span></p></article></details><details id="source-register" data-mail-table><summary>All messages · 1</summary><div class="mail-filters" role="group" aria-label="Filter source messages" hidden>
+    <label class="mail-search">Search emails<input type="search" placeholder="Subject, sender or reference"></label>
+    <label>Issue<select data-filter-key="issueTypes"><option value="">All issues</option><option value="maintenance">Maintenance issue</option><option value="new-proposal">New proposal</option><option value="general-enquiry">General enquiry</option><option value="oc-certificate-review">OC certificate review</option><option value="agm-doc-pack-review">AGM Doc pack review</option><option value="invoice-pending-payment">Invoice pending payment</option><option value="agm-meeting">AGM meeting</option><option value="other">Other</option></select></label><label>Folder<select data-filter-key="folder"><option value="">All folders</option><option value="Sample test inbox">Sample test inbox</option></select></label>
+    <button type="button" class="btn" data-clear-filters disabled>Clear filters</button>
+  </div><p class="section-meta" data-mail-count role="status">1 of 1 source messages</p><div class="wrap"><table><thead><tr><th scope="col">Reference / folder</th><th scope="col">Email</th><th scope="col">Review note</th><th scope="col">Source</th></tr></thead><tbody><tr data-mail-row data-issue-types="other" data-folder="Sample test inbox"><td data-mail-search>TEST-1 · Sample test inbox<small>10 Nov, 1:00 pm AEDT</small></td><td data-mail-search>Sample quote confirmation<small>Sample test sender</small><small class="issue-label">Other</small></td><td>Fictional second-account source item.</td><td><span class="muted">Source unavailable</span></td></tr><tr data-mail-empty hidden><td colspan="4">No emails match your filters.</td></tr></tbody></table></div></details></div>
+<dialog id="metric-dialog" class="metric-dialog" aria-labelledby="metric-dialog-title"><header class="metric-dialog-header"><h2 id="metric-dialog-title"></h2><form method="dialog"><button class="btn" autofocus>Close</button></form></header><div class="metric-dialog-content"></div></dialog></main></template><script>
+"use strict";
+function matchesMailFilters(text, dataset, terms, selections) {
+  return terms.every(term=>text.includes(term)) && selections.every(({key,value})=>
+    key==='issueTypes' ? String(dataset[key]||'').split(/\s+/).includes(value) : dataset[key]===value
+  );
+}
+function initMailFilters(root) {
+  for (const section of root.querySelectorAll('[data-mail-table]')) {
+    const controls = section.querySelector('.mail-filters');
+    if (!controls) continue;
+
+    const search = controls.querySelector('input');
+    const selects = Array.from(controls.querySelectorAll('select'));
+    const clear = controls.querySelector('[data-clear-filters]');
+    const status = section.querySelector('[data-mail-count]');
+    const empty = section.querySelector('[data-mail-empty]');
+    const showAll = section.querySelector('[data-show-all]');
+    const rows = Array.from(section.querySelectorAll('[data-mail-row]'), row => ({
+      row,
+      text: Array.from(row.querySelectorAll('[data-mail-search]'), cell => cell.textContent.toLowerCase()).join(' '),
+    }));
+    const limit = Number(section.dataset.previewLimit || rows.length);
+    let expanded = false;
+
+    function update() {
+      const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const active = selects.filter(select => select.value);
+      const filtering = terms.length > 0 || active.length > 0;
+      let shown = 0;
+      for (const [index, {row, text}] of rows.entries()) {
+        const visible = filtering
+          ? matchesMailFilters(text,row.dataset,terms,active.map(select=>({key:select.dataset.filterKey,value:select.value})))
+          : expanded || index < limit;
+        row.hidden = !visible;
+        if (visible) shown++;
+      }
+      status.textContent = section.dataset.previewLimit
+        ? `${shown} of ${rows.length} shown`
+        : `${shown} of ${rows.length} messages`;
+      empty.hidden = shown > 0;
+      clear.disabled = !filtering;
+      if(showAll){showAll.hidden=filtering || rows.length<=limit;showAll.textContent=expanded?'Show fewer':'Show all';}
+    }
+
+    search.addEventListener('input', update);
+    for (const select of selects) select.addEventListener('change', update);
+    clear.addEventListener('click', () => {
+      search.value = '';
+      for (const select of selects) select.value = '';
+      expanded = false;
+      update();
+      search.focus();
+    });
+    showAll?.addEventListener('click',()=>{expanded=!expanded;update();});
+    for(const fallback of section.querySelectorAll('[data-filter-fallback]'))fallback.hidden=true;
+    controls.hidden = false;
+    update();
+  }
+}
+function initNewsletter(root) {
+  initMailFilters(root);
+  const dialog = root.querySelector('#metric-dialog');
+  if (typeof dialog?.showModal !== 'function') return;
+
+  const title = dialog.querySelector('h2');
+  const content = dialog.querySelector('.metric-dialog-content');
+  for (const tile of root.querySelectorAll('[data-metric-detail]')) {
+    tile.setAttribute('aria-haspopup', 'dialog');
+    tile.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const source = root.querySelector(tile.dataset.metricDetail) || root.querySelector(tile.hash)?.closest('section, details');
+      if (!source) return;
+      event.preventDefault();
+
+      const details = document.createElement('div');
+      if (source.matches('[data-mail-table]')) {
+        details.setAttribute('data-mail-table', '');
+        if (source.dataset.previewLimit) details.dataset.previewLimit = String(source.querySelectorAll('[data-mail-row]').length);
+      }
+      details.className = tile.dataset.metricStyle || '';
+      for (const child of source.children) {
+        if (!child.matches('h2, summary, .section-meta:not([data-mail-count])')) details.append(child.cloneNode(true));
+      }
+      for (const field of details.querySelectorAll('.mail-filters input, .mail-filters select')) field.value = '';
+      title.textContent = tile.querySelector('.metric-label').textContent;
+      content.replaceChildren(details);
+      initMailFilters(content);
+      dialog.showModal();
+      content.scrollTop = 0;
+    });
+  }
+  dialog.addEventListener('close', () => content.replaceChildren());
+}
+const selector=document.getElementById('newsletter-account');
+function showAccount(){
+  const template=document.getElementById('account-'+selector.value);
+  const view=document.getElementById('account-view');
+  view.replaceChildren(template.content.cloneNode(true));
+  initNewsletter(view);
+  document.getElementById('account-summary').textContent=template.dataset.summary;
+  document.title=template.dataset.label+' · Newsletter dashboard';
+}
+selector.addEventListener('change',showAccount);
+showAccount();
+</script></body></html>
