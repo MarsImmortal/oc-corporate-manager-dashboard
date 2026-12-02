@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Manager workspace · Interactive demo</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet"><style>
+:root{--bg:#f4f6f6;--card:#fff;--ink:#1c2830;--mute:#5d6b74;--line:#d9e0e3;--teal:#0e6a76;--amber:#c27a00;--red:#b3261E;--r1:#0e6a76;--r2:#c27a00;--r3:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11181c;--card:#1a242a;--ink:#e6ecef;--mute:#92a1aa;--line:#2b3942;--teal:#4fb8c6;--amber:#e0a030;--red:#f0776e;--r1:#4fb8c6;--r2:#e0a030;--r3:#f0776e}}
+:root[data-theme="dark"]{--bg:#11181c;--card:#1a242a;--ink:#e6ecef;--mute:#92a1aa;--line:#2b3942;--teal:#4fb8c6;--amber:#e0a030;--red:#f0776e;--r1:#4fb8c6;--r2:#e0a030;--r3:#f0776e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 56px}
+h1{font:600 30px/1.15 Fraunces,Georgia,serif;margin:0 0 4px}
+h2{font-size:17px;font-weight:600;margin:0 0 10px}
+.sub{color:var(--mute);margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
+.btn:hover,select:hover{border-color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.tile b{display:block;font:600 34px/1.1 Fraunces,Georgia,serif}
+.tile span{color:var(--mute);font-size:13px}
+.tile.hot b{color:var(--red)}
+section{margin-bottom:28px}
+.ageing{display:flex;height:34px;border-radius:6px;overflow:hidden;background:var(--line)}
+.ageing div{display:flex;align-items:center;padding:0 10px;color:#fff;font-weight:600;font-size:13px;min-width:0;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:6px}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+.card .big{font:600 28px/1 Fraunces,Georgia,serif}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);font-size:14px;vertical-align:top}
+th{border-top:0;color:var(--mute);font-weight:500;font-size:13px}
+td.n{font-weight:600;white-space:nowrap}
+td.n.o{color:var(--r2)}td.n.r{color:var(--r3)}
+a{color:var(--teal);font-weight:500}
+.hs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.hb{display:grid;grid-template-columns:1fr 90px 28px;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.hb i{display:block;height:8px;border-radius:4px;background:var(--teal)}
+.note{color:var(--mute);font-size:13px;max-width:70ch}
+.empty{padding:12px;color:var(--mute)}
+main{max-width:1200px;padding:16px 16px 20px}
+h1{font-size:24px}
+.bar{margin-bottom:12px}
+.tiles{grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.tile{padding:10px 14px}
+.tile b{font-size:28px}
+section{margin-bottom:12px}
+h2{font-size:15px;margin-bottom:6px}
+.ageing{height:26px}
+.legend{margin-top:4px}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+.cols section:last-child{margin-bottom:0}
+.lanes,.hs{grid-template-columns:1fr 1fr;gap:10px}
+.card{padding:10px 12px}
+.card h2{font-size:14px}
+.card .big{font-size:22px;display:inline}
+table{min-width:0}
+th,td{padding:7px 10px;font-size:13px}
+.row{padding:3px 0;font-size:13px}
+.hb{grid-template-columns:1fr 50px 22px;padding:2px 0;font-size:13px}
+.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{font-size:12px;margin:0}
+@media (max-width:860px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.lanes,.hs{grid-template-columns:1fr}table{min-width:520px}}
+@page{size:A4 landscape;margin:10mm}
+@media print{body{background:#fff}main{max-width:none;padding:0}.btn,select,label.sub{display:none}}
+
+
+.btn{text-decoration:none;display:inline-block}.eyebrow{font-size:11px;letter-spacing:1px;color:var(--mute);margin:0 0 4px}.sub{font-size:13px}.context{margin:0 0 12px;max-width:none}.cols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.stack .card{margin-bottom:10px}.card h3{font-size:13px;margin:0 0 4px}.card p{font-size:12px;color:var(--mute);margin:4px 0}.card .source{font-size:12px}.card time{font-size:11px;color:var(--mute)}.source{white-space:nowrap}td small{display:block;color:var(--mute);font-size:11px;margin-top:3px}.section-meta{font-size:12px;color:var(--mute);margin:0 0 6px}.note.block{max-width:none;margin:8px 0 12px}.detail-register{margin-top:16px}.detail-register summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--teal)}.detail-register details{padding:12px 0;border-top:1px solid var(--line)}.register-item{padding:10px 0;border-bottom:1px solid var(--line)}.register-item h3{font-size:13px;margin:0}.register-item p{margin:3px 0;font-size:12px}.ageing div{print-color-adjust:exact}.notice{border-left:3px solid var(--teal);padding-left:10px}.muted{color:var(--mute)}@media(max-width:860px){.cols{grid-template-columns:1fr}.bar{align-items:start}.stack{min-width:0}}@media print{.detail-register{display:none}.card,.wrap{break-inside:avoid}.context,.note.block{font-size:10px}.source{font-size:10px}.cols{grid-template-columns:1.5fr 1fr}.stack .card{padding:7px 9px}.card p{font-size:10px}.card h3{font-size:11px}th,td{font-size:11px;padding:5px 7px}h2{font-size:13px}a{color:var(--teal)}}
+
+/* Newsletter design layer. Keep the supplied projectDashboard.html unchanged. */
+:root{--blue:#285ba5;--violet:#7050a0;--olive:#526b2d;--amber:#946000;--r2:#946000;--teal-soft:#eaf5f3;--blue-soft:#edf3fc;--violet-soft:#f3eef9;--amber-soft:#fff5e4;--red-soft:#fceeed}
+body{font-size:16px;font-weight:700;line-height:1.5}
+h1{font-size:28px}
+h2{font-size:17px;font-weight:700;letter-spacing:-.2px}
+strong,b{font-weight:700}
+.eyebrow{font-size:12px;font-weight:700;color:var(--teal)}
+.sub{font-size:14px;font-weight:700}
+.bar{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.btn{font-size:14px;font-weight:700;border-radius:8px}
+.btn:hover{background:var(--teal-soft)}
+.tile{--accent:var(--teal);--tint:var(--teal-soft);background:var(--tint);border-color:var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:12px 14px;box-shadow:0 2px 6px #182c3b05}
+.tile:nth-child(2){--accent:var(--blue);--tint:var(--blue-soft)}
+.tile:nth-child(3){--accent:var(--violet);--tint:var(--violet-soft)}
+.tile:nth-child(4){--accent:var(--amber);--tint:var(--amber-soft)}
+.tile b,.tile.hot b{font-size:34px;color:var(--accent)}
+.tile span{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-top:5px;line-height:1.35}
+.metric-tile{position:relative;padding-right:34px;text-decoration:none;color:var(--ink)}
+.metric-tile .metric-arrow{position:absolute;top:12px;right:12px;margin:0;color:var(--accent);font-size:28px;line-height:1}
+.metric-tile:hover{box-shadow:0 0 0 1px var(--accent)}
+.metric-tile:hover .metric-label{text-decoration:underline;text-underline-offset:3px}
+.metric-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.metric-dialog{width:min(940px,calc(100% - 24px));max-height:85dvh;padding:0;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 48px #101d3266}
+.metric-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.metric-dialog::backdrop{background:#16243280}
+.metric-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.metric-dialog-header h2{margin:0}
+.metric-dialog-content{padding:14px 16px;overflow:auto;overscroll-behavior:contain}
+@media print{.metric-tile .metric-arrow,.metric-dialog[open]{display:none}.metric-tile:hover .metric-label{text-decoration:none}}
+.note,.section-meta{font-size:13px;font-weight:700;line-height:1.55}
+.context{margin-bottom:16px}
+.ageing{height:30px;border-radius:8px}
+.ageing div{font-size:14px;font-weight:700;color:#fff}
+.legend{font-size:13px;font-weight:700;gap:8px 16px;margin-top:7px}
+.cols{gap:16px}
+.cols>div{min-width:0}
+.cols section{margin-bottom:12px}
+.stack .card{margin-bottom:8px}
+.stack .card:last-child{margin-bottom:0}
+.wrap{border-radius:10px;box-shadow:0 3px 12px #182c3b06}
+th{background:var(--teal-soft);color:var(--teal);font-size:13px;font-weight:700}
+td{font-size:14px;font-weight:700;line-height:1.45}
+th,td{padding:8px}
+td small{font-size:12px;font-weight:700;line-height:1.45;margin-top:5px}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--bg) 50%,var(--card))}
+tbody tr:hover{background:var(--teal-soft)}
+.mail-filters{display:flex;flex-wrap:wrap;align-items:end;gap:8px;padding:10px;margin:0 0 8px;background:var(--teal-soft);border:1px solid var(--line);border-radius:8px}
+.mail-filters[hidden]{display:none}
+.issue-label{color:var(--teal);font-size:12px}
+.show-all{margin-top:8px}
+[data-show-all][hidden],[data-filter-fallback][hidden]{display:none}
+.mail-filters label{display:grid;flex:1 1 115px;gap:3px;min-width:0;font-size:12px;color:var(--teal)}
+.mail-filters .mail-search{flex-basis:215px}
+.mail-filters input,.mail-filters select{width:100%;min-width:0;height:36px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+.mail-filters .btn{min-height:36px;padding:6px 8px;font-size:13px}
+.mail-filters .btn:disabled{color:var(--mute);cursor:default}
+.mail-filters :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+summary+.mail-filters{margin-top:8px}
+@media print{.mail-filters{display:none}}
+.age-badge{display:inline-block;border-radius:6px;padding:3px 7px;background:var(--line);color:var(--ink);font-weight:700}
+.age-0{background:var(--teal-soft);color:var(--teal)}
+.age-1{background:color-mix(in srgb,var(--olive) 12%,var(--card));color:var(--olive)}
+.age-2{background:var(--amber-soft);color:var(--amber)}
+.age-3{background:var(--red-soft);color:var(--red)}
+.card{border-radius:10px;box-shadow:0 3px 12px #182c3b06;padding:10px 12px}
+.card h3{font-size:15px;font-weight:700;line-height:1.4;margin-bottom:4px}
+.card p{font-size:14px;font-weight:700;line-height:1.4;margin:4px 0;color:var(--ink)}
+.card time{font-size:12px;font-weight:700}
+a,.source,.card .source{font-size:13px;font-weight:700;text-underline-offset:3px}
+.source{white-space:normal}
+.source-actions{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.comment-link{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border:1px solid var(--line);border-radius:7px;color:var(--teal);background:var(--teal-soft)}
+.comment-link:hover{border-color:var(--teal)}
+.comment-link:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media print{.comment-link{display:none}}
+.events-section h2{color:var(--violet)}
+.events-section .card{background:var(--violet-soft);border-left:4px solid var(--violet)}
+.signals-section h2{color:var(--amber)}
+.signals-section .card{background:var(--amber-soft);border-left:4px solid var(--amber)}
+.notice{background:var(--teal-soft);padding:10px 12px;border-radius:0 8px 8px 0}
+.progress-section .card{border-left:4px solid var(--teal)}
+.peer-section{margin-top:12px}
+.buildings-section{margin-top:12px}
+.buildings-section h2{color:var(--teal)}
+.building-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.building-card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:8px;min-width:0;align-self:start}
+.building-card>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;cursor:pointer;font-size:14px;list-style:none}
+.building-card>summary::before{content:'›';color:var(--teal);font-size:20px}
+.building-card[open]>summary::before{content:'⌄'}
+.building-card>summary>span:first-of-type{flex:1}
+.building-count{white-space:nowrap;color:var(--teal);background:var(--teal-soft);border-radius:6px;padding:3px 8px;font-size:13px}
+.building-issues{padding:0 12px 8px}
+.building-issue{padding:10px 0;border-top:1px solid var(--line)}
+.building-issue h3{font-size:14px;margin:0 0 5px}
+.building-issue p{font-size:12px;color:var(--mute);margin:0 0 5px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.building-overflow{margin-top:8px}
+.building-overflow>summary{cursor:pointer;color:var(--teal);font-size:13px;padding:6px 0}
+.building-card>summary:focus-visible,.building-overflow>summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media(max-width:650px){.building-list{grid-template-columns:1fr}}
+.peer-section h2{color:var(--blue);display:flex;align-items:center;gap:8px}
+.peer-section th{background:var(--blue-soft);color:var(--blue)}
+.section-count{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--blue-soft);font-size:13px;line-height:1.5}
+.peer-overflow{margin-top:8px}
+.peer-overflow summary{cursor:pointer;color:var(--blue);font-size:13px;padding:4px 0}
+.peer-overflow[open] summary{margin-bottom:8px}
+.detail-register summary{font-size:15px;font-weight:700}
+.register-item h3{font-size:15px;font-weight:700}
+.register-item p{font-size:14px;font-weight:700}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#91b8fa;--violet:#c5acf0;--olive:#b3ca8b;--amber:#e0a030;--r2:#e0a030;--teal-soft:#1b3338;--blue-soft:#202f45;--violet-soft:#30283f;--amber-soft:#382f21;--red-soft:#3c272a}:root:not([data-theme="light"]) .ageing div{color:#11181c}}
+:root[data-theme="dark"]{--blue:#91b8fa;--violet:#c5acf0;--olive:#b3ca8b;--amber:#e0a030;--r2:#e0a030;--teal-soft:#1b3338;--blue-soft:#202f45;--violet-soft:#30283f;--amber-soft:#382f21;--red-soft:#3c272a}
+:root[data-theme="dark"] .ageing div{color:#11181c}
+@media(max-width:560px){h1{font-size:25px}.tiles{gap:8px}.tile{padding:10px}.tile b{font-size:30px}.tile span{font-size:13px}.ctl{gap:6px}.cols{gap:14px}}
+@media print{:root{--bg:#fff;--card:#fff;--ink:#1c2830;--mute:#5d6b74;--line:#d9e0e3;--teal:#0e6a76;--amber:#946000;--red:#b3261e;--blue:#285ba5;--violet:#7050a0;--olive:#526b2d;--teal-soft:#eaf5f3;--blue-soft:#edf3fc;--violet-soft:#f3eef9;--amber-soft:#fff5e4;--red-soft:#fceeed;--r1:#0e6a76;--r2:#946000;--r3:#b3261e}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.tile,.card,.wrap{box-shadow:none}.bar{padding-bottom:6px}.tile{padding:7px 10px}.tile b{font-size:28px}.tile span{font-size:12px}.ageing{height:24px}h1{font-size:24px}.legend,.section-meta{font-size:11px}.age-badge{padding:1px 4px}}
+
+@media print{:root:not([data-theme="light"]) .ageing div,:root[data-theme="dark"] .ageing div{color:#fff}}
+.issue-comment-dialog{width:min(560px,calc(100vw - 24px));height:min(760px,calc(100dvh - 32px));padding:0;border:1px solid #cbdedb;border-radius:14px;box-shadow:0 20px 70px #163e4338;overflow:hidden;background:#fff}
+.issue-comment-dialog::backdrop{background:#153b4266}
+.issue-comment-dialog[open]{display:flex;flex-direction:column}
+.issue-comment-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #dce7e4;background:#f3f8f6}
+.issue-comment-dialog h2{font-size:16px;margin:0;overflow-wrap:anywhere}
+.issue-comment-dialog iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}
+.comment-sign-in{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:16px;font-size:14px;border-bottom:1px solid #dce7e4}
+.comment-sign-in p{width:100%;margin:0 0 8px}
+.issue-comment-dialog iframe.is-loading{opacity:0;pointer-events:none}
+.comment-sign-in[hidden]{display:none}
+@media print{.issue-comment-dialog{display:none!important}}
+
+@media print{.context,.note.block{font-size:10px}.source,.card .source{font-size:10px}.cols{grid-template-columns:1.5fr 1fr}.stack .card{padding:7px 9px}.card p{font-size:10px}.card h3{font-size:11px}th,td{font-size:11px;padding:5px 7px}h2{font-size:13px}}</style><style>.demo-top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.demo-mark{display:flex;align-items:center;gap:9px;color:var(--teal);font-size:14px}.demo-icon{display:grid;place-items:center;background:var(--teal);color:var(--card);width:30px;height:30px;border-radius:8px;font-family:Fraunces,serif;font-size:20px}
+.demo-label{font-size:12px;background:var(--amber-soft);color:var(--amber);border:1px solid var(--line);padding:3px 8px;border-radius:5px}
+.demo-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0 16px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.demo-toolbar .controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.demo-toolbar label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:var(--card)}.btn:disabled{opacity:.6;cursor:default}.demo-sync{font-size:12px;color:var(--mute)}
+.demo-feedback{margin:0 0 12px;font-size:14px;color:var(--teal);min-height:21px}.demo-feedback:empty{display:none}
+.detail-trigger{font:inherit;text-align:left;color:var(--teal);border:0;padding:0;background:none;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.detail-trigger:hover{color:var(--ink)}.source-cell .detail-trigger{font-size:13px}.new-label{display:inline-block;font-size:12px;padding:1px 5px;margin:5px 0 0;background:var(--blue-soft);color:var(--blue);border-radius:4px}
+.workflow-label{display:block;font-size:12px;color:var(--mute);margin-top:5px}.filter-note{font-size:13px;margin:6px 0;color:var(--mute)}
+.issue-drawer{margin:0 0 0 auto;width:min(530px,100%);height:100dvh;max-height:100dvh;border-radius:12px 0 0 12px;max-width:100%;border:1px solid var(--line);padding:0;color:var(--ink);background:var(--card)}
+.issue-drawer::backdrop{background:#16243266}.issue-drawer[open]{display:flex;flex-direction:column}.drawer-header{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:20px;border-bottom:1px solid var(--line)}
+.drawer-header h2{font-family:Fraunces,serif;font-size:24px;line-height:1.25;margin:5px 0}.drawer-header .eyebrow{margin:0}.drawer-body{overflow:auto;padding:20px;flex:1}.drawer-body h3{font-size:16px;margin:20px 0 8px}.drawer-body p{font-size:15px}
+.drawer-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.drawer-facts div{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--teal-soft)}.drawer-facts small{display:block;color:var(--mute);font-size:12px}.drawer-facts strong{font-size:14px}
+.drawer-body select{width:100%;font-size:14px}.drawer-body label{display:block;font-size:14px;margin-bottom:5px}.timeline{list-style:none;padding:0;margin:0}.timeline li{border-left:2px solid var(--line);padding:0 0 16px 14px}.timeline time{font-size:12px;color:var(--mute)}.timeline p{margin:4px 0}.drawer-footer{padding:14px 20px;border-top:1px solid var(--line)}.drawer-footer p{margin:7px 0 0;font-size:12px;color:var(--mute)}
+.resolution{padding:10px;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:6px;background:var(--teal-soft)}
+.mail-filters label{font-size:13px}.mail-filters input,.mail-filters select{font-size:14px}.card time,td small,.legend,.section-meta{font-size:13px}
+@media(max-width:600px){.demo-top{align-items:start}.demo-top .demo-label{max-width:150px}.demo-toolbar{align-items:start}.demo-toolbar .controls{gap:8px}.demo-toolbar .btn{font-size:13px}.drawer-header,.drawer-body{padding:16px}.tiles{grid-template-columns:repeat(2,1fr)}}
+@media print{.demo-top,.demo-toolbar,.demo-feedback,.issue-drawer{display:none!important}}
+
+/* Compact workspace: overview first; controls and evidence expand when needed. */
+main{max-width:1160px;padding:14px 18px 24px}
+.bar{align-items:center;padding-bottom:10px;margin-bottom:10px;gap:8px}
+h1{font-size:25px}.eyebrow{font-size:11px;letter-spacing:.8px}.sub{font-size:13px}
+.demo-actions{display:flex;gap:6px;align-items:center}.demo-actions>.btn{min-height:40px;padding:7px 12px}
+.demo-options{position:relative}.demo-options>summary{font-size:13px;cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:9px 10px;background:var(--card);list-style:none}
+.demo-options>div{position:absolute;right:0;top:45px;z-index:5;display:grid;gap:10px;width:215px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #182c3b20}
+.demo-options label{display:flex;gap:6px;font-size:13px;align-items:center}.demo-options small{font-size:12px;color:var(--mute)}
+.tiles{gap:8px;margin-bottom:10px}.tile{padding:8px 12px;border-top-width:3px;box-shadow:none}.tile b{font-size:28px}.tile span{font-size:13px;margin-top:2px}.metric-tile .metric-arrow{font-size:20px;top:10px;right:10px}
+.ageing{height:16px;border-radius:5px}.ageing div{font-size:12px}.legend{font-size:12px;gap:4px 12px}.legend svg{width:8px;height:8px}
+h2{font-size:16px;margin-bottom:6px}.cols{gap:14px;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}.cols section{margin-bottom:12px}
+.mail-filters{position:relative;display:flex;flex-wrap:nowrap;gap:7px;padding:0;margin-bottom:6px;background:transparent;border:0;border-radius:0;align-items:center}
+.mail-filters .mail-search{flex:1;display:block;font-size:0}.mail-search input{height:38px;font-size:14px;padding:7px 10px}
+.filter-disclosure{flex:none;position:relative}.filter-disclosure>summary{list-style:none;cursor:pointer;white-space:nowrap;font-size:13px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);min-height:38px}
+.filter-disclosure[open]>summary{background:var(--teal-soft);color:var(--teal)}
+.filter-grid{position:absolute;right:0;top:43px;z-index:4;width:min(460px,calc(100vw - 38px));padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #182c3b20}
+.filter-grid label{font-size:13px;gap:3px}.filter-grid .btn{align-self:end}.filter-grid .btn:disabled{opacity:.5}
+.section-meta{font-size:12px;margin-bottom:5px}th,td{padding:7px 8px}th{font-size:12px}td{font-size:14px;line-height:1.35}
+.issue-subject .issue-label,.source-cell,table:has(.issue-subject) thead th:last-child{display:none}
+.issue-subject .detail-trigger{text-decoration:none;line-height:1.35}.issue-subject .detail-trigger:hover{text-decoration:underline}
+.issue-latest small{font-size:12px}.workflow-label{margin-top:3px;font-size:12px}.new-label{font-size:11px;margin-top:3px}
+.card{padding:9px 11px;box-shadow:none}.card h3{font-size:14px;margin-bottom:3px}.card p{font-size:14px;margin:3px 0}.card .detail-trigger{font-size:13px;min-height:30px}
+.show-all{font-size:13px;padding:6px 10px;margin-top:6px;min-height:36px}
+.peer-collapse>summary{font-size:16px;color:var(--blue);cursor:pointer;padding:8px 0;border-top:1px solid var(--line)}.peer-collapse[open]>summary{margin-bottom:6px}
+.building-card>summary{font-size:13px;padding:7px 9px}.building-count{font-size:12px;padding:2px 5px}.building-list{gap:6px}.building-card .detail-trigger{min-height:34px}
+.detail-register{margin-top:10px}.detail-register details{padding:9px 0}.detail-register summary{font-size:14px}.demo-feedback{font-size:13px;margin:0 0 8px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.cols>div:first-child{display:contents}.cols>div:last-child{display:contents}.cols>div:first-child>section:nth-child(1){order:1}.cols .signals-section{order:2}.cols .events-section{order:3}.cols .progress-section{order:4}.cols .buildings-section{order:5}.cols .peer-section{order:6}.cols{display:flex;flex-direction:column;gap:0}.cols section{width:100%}.stack{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stack .card{margin:0}.stack .card:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:560px){
+ main{padding:12px 12px 20px}.bar{gap:8px;align-items:start}h1{font-size:24px}.eyebrow{font-size:10px}.sub{font-size:12px}
+ .demo-actions{gap:5px}.demo-actions>.btn{font-size:12px;padding:7px 9px;min-height:40px}.demo-options>summary{font-size:0;width:36px;height:40px;display:grid;place-items:center;padding:4px}.demo-options>summary::after{content:'•••';font-size:15px}
+ .tiles{grid-template-columns:repeat(2,1fr);gap:6px}.tile{padding:7px 10px}.tile b{font-size:26px}.tile span{font-size:12px}.metric-tile{padding-right:25px}.metric-tile .metric-arrow{top:9px;font-size:18px}
+ .legend{gap:3px 8px;font-size:11px}.legend span{white-space:nowrap}.ageing{height:12px}.ageing div{font-size:10px}
+ .mail-search input{height:42px}.filter-disclosure>summary{min-height:42px;padding:10px 12px}.filter-grid{top:47px;width:calc(100vw - 24px);padding:12px}.filter-grid select{height:42px}
+ table:has(.issue-subject){display:block;min-width:0}table:has(.issue-subject) thead{display:none}table:has(.issue-subject) tbody{display:block}
+ .wrap:has(.issue-subject){border:0;background:none;overflow:visible;box-shadow:none}
+ tr:has(.issue-subject){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:10px 12px;margin-bottom:6px;background:var(--card)!important;border:1px solid var(--line);border-radius:8px}
+ tr[hidden]{display:none!important}tr:has(.issue-subject)>td{border:0;padding:0;min-width:0}
+ .issue-building{grid-column:1;grid-row:1;color:var(--mute);font-size:13px}.issue-age{grid-column:2;grid-row:1;align-self:start}.issue-age .age-badge{padding:1px 6px;font-size:12px}
+ .issue-subject{grid-column:1/-1;grid-row:2}.issue-subject .detail-trigger{display:block;width:100%;font-size:16px;line-height:1.4;min-height:42px;padding:5px 0;color:var(--ink)}
+ .workflow-label{font-size:12px;display:inline-block;margin:0 6px 3px 0;color:var(--teal)}.new-label{margin:0 0 3px;font-size:11px}
+ .issue-latest{grid-column:1/-1;grid-row:3;font-size:12px;color:var(--mute)}.issue-latest::before{content:'Latest · '}.issue-latest small{display:none}
+ .stack{grid-template-columns:1fr}.card .detail-trigger{min-height:40px}.card{padding:10px 12px}.card h3{font-size:15px}.card p{font-size:14px}
+ .show-all{width:100%;min-height:42px}.building-card>summary{min-height:48px;padding:8px;font-size:13px}.building-list{grid-template-columns:1fr 1fr}.building-count{font-size:11px}.building-card>summary{flex-wrap:wrap;gap:3px}.building-count{margin-left:14px}.building-card>summary>span:first-of-type{min-width:60%;line-height:1.3}
+ .peer-collapse>summary{min-height:44px}.detail-register summary{min-height:36px}.issue-drawer{width:100%;border-radius:0}.drawer-header{padding:14px}.drawer-header h2{font-size:22px}.drawer-body{padding:14px}.drawer-footer .btn{min-height:44px}
+ table:has(.message-title){display:block;min-width:0}table:has(.message-title) thead{display:none}table:has(.message-title) tbody{display:block}
+ .wrap:has(.message-title){border:0;background:none;box-shadow:none;overflow:visible}
+ tr:has(.message-title){display:grid;grid-template-columns:1fr;gap:3px;padding:10px 12px;background:var(--card)!important;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+ tr:has(.message-title)>td{display:block;border:0;padding:0;grid-column:1;min-width:0}
+ tr:has(.message-title)>td.message-title{grid-row:1}.message-title .detail-trigger{font-size:16px;line-height:1.4;min-height:44px;text-decoration:none;color:var(--ink)}
+ .message-title .issue-label{display:none}tr:has(.message-title)>.message-note,tr:has(.message-title)>.message-action{display:none}
+ tr:has(.message-title)>.message-meta{grid-row:3;font-size:0}.message-meta small,.message-date,.message-sender{font-size:12px;color:var(--mute)}.message-title small{font-size:12px;color:var(--mute)}
+ .message-sender{grid-row:2}.message-date{grid-row:3}
+}
+</style></head><body><div id="workspace"></div><noscript>This interactive demo needs JavaScript. No Outlook mailbox is connected.</noscript><script>(()=>{
+'use strict';
+const ISSUE_TYPES = Object.freeze([
+  ['maintenance','Maintenance issue'],
+  ['new-proposal','New proposal'],
+  ['general-enquiry','General enquiry'],
+  ['oc-certificate-review','OC certificate review'],
+  ['agm-doc-pack-review','AGM Doc pack review'],
+  ['invoice-pending-payment','Invoice pending payment'],
+  ['agm-meeting','AGM meeting'],
+  ['other','Other'],
+]);
+const ids = new Set(ISSUE_TYPES.map(([id])=>id));
+function validateIssueTypes(values) {
+  if (!Array.isArray(values) || !values.length || values.some(value=>!ids.has(value))) throw new Error('Issue types must use the approved category IDs');
+  return [...new Set(values)];
+}
+function issueTypesFor(item) {
+  const values=Array.isArray(item.issueTypes)?item.issueTypes.filter(value=>ids.has(value)):[];
+  return values.length?[...new Set(values)]:['other'];
+}
+function issueLabelsFor(item) {
+  const selected=new Set(issueTypesFor(item));
+  return ISSUE_TYPES.filter(([id])=>selected.has(id)).map(([,label])=>label).join(' · ');
+}
+
+// Shared by the generated browser script and tests. A matter may have several issues.
+function matchesMailFilters(text, dataset, terms, selections) {
+  return terms.every(term=>text.includes(term)) && selections.every(({key,value})=>
+    key==='issueTypes' ? String(dataset[key]||'').split(/\s+/).includes(value) : dataset[key]===value
+  );
+}
+
+// Identity is supplied by evidence review, never guessed from a subject or address.
+function groupOpenByBuilding(open = []) {
+  const buildings = new Map(), seen = new Set(), issueBuildings = new Map();
+  for (const item of open) {
+    if (item.status && item.status !== 'open') continue;
+    const matterId = item.id || item.ref;
+    if (!matterId) throw new Error('Building counts require stable matter IDs');
+    if (seen.has(matterId)) continue;
+    seen.add(matterId);
+    if (Boolean(item.buildingId) !== Boolean(item.buildingName)) throw new Error('Reviewed building ID and name must be supplied together');
+    const name = item.buildingName || item.property?.trim() || 'Building unconfirmed';
+    const id = item.buildingId || `property:${name}`;
+    const issueId = item.issueId || matterId;
+    if (issueBuildings.has(issueId) && issueBuildings.get(issueId) !== id) throw new Error('One reviewed issue cannot be assigned to different buildings');
+    issueBuildings.set(issueId, id);
+    if (!buildings.has(id)) buildings.set(id, {id, name, issues: new Map()});
+    const building = buildings.get(id);
+    if (!building.issues.has(issueId)) building.issues.set(issueId, {id: issueId, items: []});
+    building.issues.get(issueId).items.push(item);
+  }
+  return [...buildings.values()].map(building => ({...building, issues: [...building.issues.values()]}))
+    .sort((a,b) => b.issues.length-a.issues.length || a.name.localeCompare(b.name, 'en-AU'));
+}
+
+const css="\n:root{--bg:#f4f6f6;--card:#fff;--ink:#1c2830;--mute:#5d6b74;--line:#d9e0e3;--teal:#0e6a76;--amber:#c27a00;--red:#b3261E;--r1:#0e6a76;--r2:#c27a00;--r3:#b3261e;\nbox-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}\n@media (prefers-color-scheme:dark){:root:not([data-theme=\"light\"]){--bg:#11181c;--card:#1a242a;--ink:#e6ecef;--mute:#92a1aa;--line:#2b3942;--teal:#4fb8c6;--amber:#e0a030;--red:#f0776e;--r1:#4fb8c6;--r2:#e0a030;--r3:#f0776e}}\n:root[data-theme=\"dark\"]{--bg:#11181c;--card:#1a242a;--ink:#e6ecef;--mute:#92a1aa;--line:#2b3942;--teal:#4fb8c6;--amber:#e0a030;--red:#f0776e;--r1:#4fb8c6;--r2:#e0a030;--r3:#f0776e}\nhtml{scroll-padding-top:env(safe-area-inset-top,0px)}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 \"IBM Plex Sans\",system-ui,-apple-system,\"Segoe UI\",sans-serif}\nmain{max-width:980px;margin:0 auto;padding:24px 16px 56px}\nh1{font:600 30px/1.15 Fraunces,Georgia,serif;margin:0 0 4px}\nh2{font-size:17px;font-weight:600;margin:0 0 10px}\n.sub{color:var(--mute);margin:0}\n.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:20px}\n.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}\nselect,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}\n.btn:hover,select:hover{border-color:var(--teal)}\n:focus-visible{outline:2px solid var(--teal);outline-offset:2px}\n.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}\n.tile{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}\n.tile b{display:block;font:600 34px/1.1 Fraunces,Georgia,serif}\n.tile span{color:var(--mute);font-size:13px}\n.tile.hot b{color:var(--red)}\nsection{margin-bottom:28px}\n.ageing{display:flex;height:34px;border-radius:6px;overflow:hidden;background:var(--line)}\n.ageing div{display:flex;align-items:center;padding:0 10px;color:#fff;font-weight:600;font-size:13px;min-width:0;white-space:nowrap;overflow:hidden}\n.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:6px}\n.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}\n.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}\n.card .big{font:600 28px/1 Fraunces,Georgia,serif}\n.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}\n.row:first-of-type{border-top:0}\n.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}\ntable{border-collapse:collapse;width:100%;min-width:640px}\nth,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);font-size:14px;vertical-align:top}\nth{border-top:0;color:var(--mute);font-weight:500;font-size:13px}\ntd.n{font-weight:600;white-space:nowrap}\ntd.n.o{color:var(--r2)}td.n.r{color:var(--r3)}\na{color:var(--teal);font-weight:500}\n.hs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}\n.hb{display:grid;grid-template-columns:1fr 90px 28px;gap:8px;align-items:center;padding:5px 0;font-size:14px}\n.hb i{display:block;height:8px;border-radius:4px;background:var(--teal)}\n.note{color:var(--mute);font-size:13px;max-width:70ch}\n.empty{padding:12px;color:var(--mute)}\nmain{max-width:1200px;padding:16px 16px 20px}\nh1{font-size:24px}\n.bar{margin-bottom:12px}\n.tiles{grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}\n.tile{padding:10px 14px}\n.tile b{font-size:28px}\nsection{margin-bottom:12px}\nh2{font-size:15px;margin-bottom:6px}\n.ageing{height:26px}\n.legend{margin-top:4px}\n.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}\n.cols section:last-child{margin-bottom:0}\n.lanes,.hs{grid-template-columns:1fr 1fr;gap:10px}\n.card{padding:10px 12px}\n.card h2{font-size:14px}\n.card .big{font-size:22px;display:inline}\ntable{min-width:0}\nth,td{padding:7px 10px;font-size:13px}\n.row{padding:3px 0;font-size:13px}\n.hb{grid-template-columns:1fr 50px 22px;padding:2px 0;font-size:13px}\n.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.note{font-size:12px;margin:0}\n@media (max-width:860px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.lanes,.hs{grid-template-columns:1fr}table{min-width:520px}}\n@page{size:A4 landscape;margin:10mm}\n@media print{body{background:#fff}main{max-width:none;padding:0}.btn,select,label.sub{display:none}}\n";
+const font="<link href=\"https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap\" rel=\"stylesheet\">";
+const design="/* Newsletter design layer. Keep the supplied projectDashboard.html unchanged. */\r\n:root{--blue:#285ba5;--violet:#7050a0;--olive:#526b2d;--amber:#946000;--r2:#946000;--teal-soft:#eaf5f3;--blue-soft:#edf3fc;--violet-soft:#f3eef9;--amber-soft:#fff5e4;--red-soft:#fceeed}\r\nbody{font-size:16px;font-weight:700;line-height:1.5}\r\nh1{font-size:28px}\r\nh2{font-size:17px;font-weight:700;letter-spacing:-.2px}\r\nstrong,b{font-weight:700}\r\n.eyebrow{font-size:12px;font-weight:700;color:var(--teal)}\r\n.sub{font-size:14px;font-weight:700}\r\n.bar{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}\r\n.btn{font-size:14px;font-weight:700;border-radius:8px}\r\n.btn:hover{background:var(--teal-soft)}\r\n.tile{--accent:var(--teal);--tint:var(--teal-soft);background:var(--tint);border-color:var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:12px 14px;box-shadow:0 2px 6px #182c3b05}\r\n.tile:nth-child(2){--accent:var(--blue);--tint:var(--blue-soft)}\r\n.tile:nth-child(3){--accent:var(--violet);--tint:var(--violet-soft)}\r\n.tile:nth-child(4){--accent:var(--amber);--tint:var(--amber-soft)}\r\n.tile b,.tile.hot b{font-size:34px;color:var(--accent)}\r\n.tile span{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-top:5px;line-height:1.35}\r\n.metric-tile{position:relative;padding-right:34px;text-decoration:none;color:var(--ink)}\r\n.metric-tile .metric-arrow{position:absolute;top:12px;right:12px;margin:0;color:var(--accent);font-size:28px;line-height:1}\r\n.metric-tile:hover{box-shadow:0 0 0 1px var(--accent)}\r\n.metric-tile:hover .metric-label{text-decoration:underline;text-underline-offset:3px}\r\n.metric-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}\r\n.metric-dialog{width:min(940px,calc(100% - 24px));max-height:85dvh;padding:0;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 48px #101d3266}\r\n.metric-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}\r\n.metric-dialog::backdrop{background:#16243280}\r\n.metric-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}\r\n.metric-dialog-header h2{margin:0}\r\n.metric-dialog-content{padding:14px 16px;overflow:auto;overscroll-behavior:contain}\r\n@media print{.metric-tile .metric-arrow,.metric-dialog[open]{display:none}.metric-tile:hover .metric-label{text-decoration:none}}\r\n.note,.section-meta{font-size:13px;font-weight:700;line-height:1.55}\r\n.context{margin-bottom:16px}\r\n.ageing{height:30px;border-radius:8px}\r\n.ageing div{font-size:14px;font-weight:700;color:#fff}\r\n.legend{font-size:13px;font-weight:700;gap:8px 16px;margin-top:7px}\r\n.cols{gap:16px}\r\n.cols>div{min-width:0}\r\n.cols section{margin-bottom:12px}\r\n.stack .card{margin-bottom:8px}\r\n.stack .card:last-child{margin-bottom:0}\r\n.wrap{border-radius:10px;box-shadow:0 3px 12px #182c3b06}\r\nth{background:var(--teal-soft);color:var(--teal);font-size:13px;font-weight:700}\r\ntd{font-size:14px;font-weight:700;line-height:1.45}\r\nth,td{padding:8px}\r\ntd small{font-size:12px;font-weight:700;line-height:1.45;margin-top:5px}\r\ntbody tr:nth-child(even){background:color-mix(in srgb,var(--bg) 50%,var(--card))}\r\ntbody tr:hover{background:var(--teal-soft)}\r\n.mail-filters{display:flex;flex-wrap:wrap;align-items:end;gap:8px;padding:10px;margin:0 0 8px;background:var(--teal-soft);border:1px solid var(--line);border-radius:8px}\r\n.mail-filters[hidden]{display:none}\r\n.issue-label{color:var(--teal);font-size:12px}\r\n.show-all{margin-top:8px}\r\n[data-show-all][hidden],[data-filter-fallback][hidden]{display:none}\r\n.mail-filters label{display:grid;flex:1 1 115px;gap:3px;min-width:0;font-size:12px;color:var(--teal)}\r\n.mail-filters .mail-search{flex-basis:215px}\r\n.mail-filters input,.mail-filters select{width:100%;min-width:0;height:36px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}\r\n.mail-filters .btn{min-height:36px;padding:6px 8px;font-size:13px}\r\n.mail-filters .btn:disabled{color:var(--mute);cursor:default}\r\n.mail-filters :focus-visible{outline:2px solid var(--teal);outline-offset:2px}\r\nsummary+.mail-filters{margin-top:8px}\r\n@media print{.mail-filters{display:none}}\r\n.age-badge{display:inline-block;border-radius:6px;padding:3px 7px;background:var(--line);color:var(--ink);font-weight:700}\r\n.age-0{background:var(--teal-soft);color:var(--teal)}\r\n.age-1{background:color-mix(in srgb,var(--olive) 12%,var(--card));color:var(--olive)}\r\n.age-2{background:var(--amber-soft);color:var(--amber)}\r\n.age-3{background:var(--red-soft);color:var(--red)}\r\n.card{border-radius:10px;box-shadow:0 3px 12px #182c3b06;padding:10px 12px}\r\n.card h3{font-size:15px;font-weight:700;line-height:1.4;margin-bottom:4px}\r\n.card p{font-size:14px;font-weight:700;line-height:1.4;margin:4px 0;color:var(--ink)}\r\n.card time{font-size:12px;font-weight:700}\r\na,.source,.card .source{font-size:13px;font-weight:700;text-underline-offset:3px}\r\n.source{white-space:normal}\r\n.source-actions{display:inline-flex;align-items:center;gap:6px;max-width:100%}\r\n.comment-link{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border:1px solid var(--line);border-radius:7px;color:var(--teal);background:var(--teal-soft)}\r\n.comment-link:hover{border-color:var(--teal)}\r\n.comment-link:focus-visible{outline:2px solid var(--teal);outline-offset:2px}\r\n@media print{.comment-link{display:none}}\r\n.events-section h2{color:var(--violet)}\r\n.events-section .card{background:var(--violet-soft);border-left:4px solid var(--violet)}\r\n.signals-section h2{color:var(--amber)}\r\n.signals-section .card{background:var(--amber-soft);border-left:4px solid var(--amber)}\r\n.notice{background:var(--teal-soft);padding:10px 12px;border-radius:0 8px 8px 0}\r\n.progress-section .card{border-left:4px solid var(--teal)}\r\n.peer-section{margin-top:12px}\r\n.buildings-section{margin-top:12px}\r\n.buildings-section h2{color:var(--teal)}\r\n.building-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\r\n.building-card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:8px;min-width:0;align-self:start}\r\n.building-card>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;cursor:pointer;font-size:14px;list-style:none}\r\n.building-card>summary::before{content:'›';color:var(--teal);font-size:20px}\r\n.building-card[open]>summary::before{content:'⌄'}\r\n.building-card>summary>span:first-of-type{flex:1}\r\n.building-count{white-space:nowrap;color:var(--teal);background:var(--teal-soft);border-radius:6px;padding:3px 8px;font-size:13px}\r\n.building-issues{padding:0 12px 8px}\r\n.building-issue{padding:10px 0;border-top:1px solid var(--line)}\r\n.building-issue h3{font-size:14px;margin:0 0 5px}\r\n.building-issue p{font-size:12px;color:var(--mute);margin:0 0 5px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}\r\n.building-overflow{margin-top:8px}\r\n.building-overflow>summary{cursor:pointer;color:var(--teal);font-size:13px;padding:6px 0}\r\n.building-card>summary:focus-visible,.building-overflow>summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}\r\n@media(max-width:650px){.building-list{grid-template-columns:1fr}}\r\n.peer-section h2{color:var(--blue);display:flex;align-items:center;gap:8px}\r\n.peer-section th{background:var(--blue-soft);color:var(--blue)}\r\n.section-count{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--blue-soft);font-size:13px;line-height:1.5}\r\n.peer-overflow{margin-top:8px}\r\n.peer-overflow summary{cursor:pointer;color:var(--blue);font-size:13px;padding:4px 0}\r\n.peer-overflow[open] summary{margin-bottom:8px}\r\n.detail-register summary{font-size:15px;font-weight:700}\r\n.register-item h3{font-size:15px;font-weight:700}\r\n.register-item p{font-size:14px;font-weight:700}\r\n@media(prefers-color-scheme:dark){:root:not([data-theme=\"light\"]){--blue:#91b8fa;--violet:#c5acf0;--olive:#b3ca8b;--amber:#e0a030;--r2:#e0a030;--teal-soft:#1b3338;--blue-soft:#202f45;--violet-soft:#30283f;--amber-soft:#382f21;--red-soft:#3c272a}:root:not([data-theme=\"light\"]) .ageing div{color:#11181c}}\r\n:root[data-theme=\"dark\"]{--blue:#91b8fa;--violet:#c5acf0;--olive:#b3ca8b;--amber:#e0a030;--r2:#e0a030;--teal-soft:#1b3338;--blue-soft:#202f45;--violet-soft:#30283f;--amber-soft:#382f21;--red-soft:#3c272a}\r\n:root[data-theme=\"dark\"] .ageing div{color:#11181c}\r\n@media(max-width:560px){h1{font-size:25px}.tiles{gap:8px}.tile{padding:10px}.tile b{font-size:30px}.tile span{font-size:13px}.ctl{gap:6px}.cols{gap:14px}}\r\n@media print{:root{--bg:#fff;--card:#fff;--ink:#1c2830;--mute:#5d6b74;--line:#d9e0e3;--teal:#0e6a76;--amber:#946000;--red:#b3261e;--blue:#285ba5;--violet:#7050a0;--olive:#526b2d;--teal-soft:#eaf5f3;--blue-soft:#edf3fc;--violet-soft:#f3eef9;--amber-soft:#fff5e4;--red-soft:#fceeed;--r1:#0e6a76;--r2:#946000;--r3:#b3261e}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.tile,.card,.wrap{box-shadow:none}.bar{padding-bottom:6px}.tile{padding:7px 10px}.tile b{font-size:28px}.tile span{font-size:12px}.ageing{height:24px}h1{font-size:24px}.legend,.section-meta{font-size:11px}.age-badge{padding:1px 4px}}\r\n\r\n@media print{:root:not([data-theme=\"light\"]) .ageing div,:root[data-theme=\"dark\"] .ageing div{color:#fff}}\r\n.issue-comment-dialog{width:min(560px,calc(100vw - 24px));height:min(760px,calc(100dvh - 32px));padding:0;border:1px solid #cbdedb;border-radius:14px;box-shadow:0 20px 70px #163e4338;overflow:hidden;background:#fff}\r\n.issue-comment-dialog::backdrop{background:#153b4266}\r\n.issue-comment-dialog[open]{display:flex;flex-direction:column}\r\n.issue-comment-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #dce7e4;background:#f3f8f6}\r\n.issue-comment-dialog h2{font-size:16px;margin:0;overflow-wrap:anywhere}\r\n.issue-comment-dialog iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}\r\n.comment-sign-in{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:16px;font-size:14px;border-bottom:1px solid #dce7e4}\r\n.comment-sign-in p{width:100%;margin:0 0 8px}\r\n.issue-comment-dialog iframe.is-loading{opacity:0;pointer-events:none}\r\n.comment-sign-in[hidden]{display:none}\r\n@media print{.issue-comment-dialog{display:none!important}}\r\n";
+
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = new Intl.DateTimeFormat('en-AU', {day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Australia/Sydney'});
+const time = value => fmt.format(new Date(value));
+// Authored summaries are preferred; legacy snapshots get a compact preview.
+const brief = value => {
+  const text = String(value || '').replace(/\s+/g,' ').trim();
+  const sentence = text.match(/^.*?[.!?](?=\s|$)/)?.[0] || text;
+  const words = sentence.split(' ');
+  return words.length > 18 ? words.slice(0,18).join(' ').replace(/[,;:]$/,'')+'…' : sentence;
+};
+
+const filterValues = values => [...new Set(values.map(value => String(value ?? '')).filter(Boolean))]
+  .sort((a, b) => a.localeCompare(b, 'en-AU'))
+  .map(value => [value, value]);
+
+function mailFilters(label, placeholder, fields) {
+  return `<div class="mail-filters" role="group" aria-label="${label}" hidden>
+    <label class="mail-search">Search emails<input type="search" placeholder="${placeholder}"></label>
+    ${fields.map(([key, name, all, options]) => `<label>${name}<select data-filter-key="${key}"><option value="">${all}</option>${options.map(([value, option]) => `<option value="${esc(value)}">${esc(option)}</option>`).join('')}</select></label>`).join('')}
+    <button type="button" class="btn" data-clear-filters disabled>Clear filters</button>
+  </div>`;
+}
+
+function initMailFilters(root) {
+  for (const section of root.querySelectorAll('[data-mail-table]')) {
+    const controls = section.querySelector('.mail-filters');
+    if (!controls) continue;
+
+    const search = controls.querySelector('input');
+    const selects = Array.from(controls.querySelectorAll('select'));
+    const clear = controls.querySelector('[data-clear-filters]');
+    const status = section.querySelector('[data-mail-count]');
+    const empty = section.querySelector('[data-mail-empty]');
+    const showAll = section.querySelector('[data-show-all]');
+    const rows = Array.from(section.querySelectorAll('[data-mail-row]'), row => ({
+      row,
+      text: Array.from(row.querySelectorAll('[data-mail-search]'), cell => cell.textContent.toLowerCase()).join(' '),
+    }));
+    const limit = Number(section.dataset.previewLimit || rows.length);
+    let expanded = false;
+
+    function update() {
+      const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const active = selects.filter(select => select.value);
+      const filtering = terms.length > 0 || active.length > 0;
+      let shown = 0;
+      for (const [index, {row, text}] of rows.entries()) {
+        const visible = filtering
+          ? matchesMailFilters(text,row.dataset,terms,active.map(select=>({key:select.dataset.filterKey,value:select.value})))
+          : expanded || index < limit;
+        row.hidden = !visible;
+        if (visible) shown++;
+      }
+      status.textContent = section.dataset.previewLimit
+        ? `${shown} of ${rows.length} shown`
+        : `${shown} of ${rows.length} messages`;
+      empty.hidden = shown > 0;
+      clear.disabled = !filtering;
+      if(showAll){showAll.hidden=filtering || rows.length<=limit;showAll.textContent=expanded?'Show fewer':'Show all';}
+    }
+
+    search.addEventListener('input', update);
+    for (const select of selects) select.addEventListener('change', update);
+    clear.addEventListener('click', () => {
+      search.value = '';
+      for (const select of selects) select.value = '';
+      expanded = false;
+      update();
+      search.focus();
+    });
+    showAll?.addEventListener('click',()=>{expanded=!expanded;update();});
+    for(const fallback of section.querySelectorAll('[data-filter-fallback]'))fallback.hidden=true;
+    controls.hidden = false;
+    update();
+  }
+}
+
+function initCommentLinks(root){
+  if(root.__commentLinksBound)return;root.__commentLinksBound=true;
+  let dialog,frame,heading,signIn,reload,activeLink;
+  root.addEventListener?.('click',event=>{
+    const link=event.target.closest?.('a.comment-link');
+    if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    if(!dialog){
+      dialog=document.createElement('dialog');dialog.className='issue-comment-dialog';
+      dialog.setAttribute('aria-label','Issue comments');
+      const header=document.createElement('header');
+      heading=document.createElement('h2');
+      const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='Close';
+      close.addEventListener('click',()=>dialog.close());
+      frame=document.createElement('iframe');frame.title='Saved comments for this issue';frame.referrerPolicy='no-referrer';
+      const auth=document.createElement('div');auth.className='comment-sign-in';
+      const note=document.createElement('p');note.textContent='Sign in once, then reload your comments. The newsletter stays open.';
+      signIn=document.createElement('a');signIn.textContent='Sign in to shared comments';signIn.target='_blank';signIn.rel='noopener noreferrer';
+      reload=document.createElement('button');reload.type='button';reload.className='btn';reload.textContent='Reload comments';reload.addEventListener('click',()=>{const url=new URL(frame.src);url.searchParams.set('reload',String(Date.now()));frame.src=url.href;});
+      auth.append(note,signIn,reload);
+      window.addEventListener('message',message=>{if(message.source===frame.contentWindow&&message.origin===new URL(frame.src).origin&&message.data?.type==='newsletter-comments-ready'){auth.hidden=true;frame.classList.remove('is-loading');frame.removeAttribute('aria-hidden');}});
+      header.append(heading,close);dialog.append(header,auth,frame);document.body.append(dialog);
+      dialog.addEventListener('close',()=>activeLink?.focus());
+    }
+    heading.textContent=link.getAttribute('aria-label')||'Issue comments';
+    activeLink=link;
+    const room=new URL(link.href);room.searchParams.set('embed','1');
+    signIn.href=room.origin+'/connected';
+    const previous=frame.getAttribute('src')?new URL(frame.src):null;
+    if(!previous||previous.origin!==room.origin||previous.pathname!==room.pathname){
+      signIn.parentElement.hidden=false;
+      frame.classList.add('is-loading');frame.setAttribute('aria-hidden','true');
+      frame.src=room.href;
+    }
+    dialog.showModal();
+  });
+}
+
+function initNewsletter(root) {
+  initMailFilters(root);
+  initCommentLinks(root);
+  const dialog = root.querySelector('#metric-dialog');
+  if (typeof dialog?.showModal !== 'function') return;
+
+  const title = dialog.querySelector('h2');
+  const content = dialog.querySelector('.metric-dialog-content');
+  for (const tile of root.querySelectorAll('[data-metric-detail]')) {
+    tile.setAttribute('aria-haspopup', 'dialog');
+    tile.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const source = root.querySelector(tile.dataset.metricDetail) || root.querySelector(tile.hash)?.closest('section, details');
+      if (!source) return;
+      event.preventDefault();
+
+      const details = document.createElement('div');
+      if (source.matches('[data-mail-table]')) {
+        details.setAttribute('data-mail-table', '');
+        if (source.dataset.previewLimit) details.dataset.previewLimit = String(source.querySelectorAll('[data-mail-row]').length);
+      }
+      details.className = tile.dataset.metricStyle || '';
+      for (const child of source.children) {
+        if (!child.matches('h2, summary, .section-meta:not([data-mail-count])')) details.append(child.cloneNode(true));
+      }
+      for (const field of details.querySelectorAll('.mail-filters input, .mail-filters select')) field.value = '';
+      title.textContent = tile.querySelector('.metric-label').textContent;
+      content.replaceChildren(details);
+      initMailFilters(content);
+      dialog.showModal();
+      content.scrollTop = 0;
+    });
+  }
+  dialog.addEventListener('close', () => content.replaceChildren());
+}
+
+function metricTile(count, label, target, detail, style = '', note = '') {
+  return `<a class="tile metric-tile" href="#${target}" data-metric-detail="${detail}" data-metric-style="${style}"${note ? ` title="${esc(note)}"` : ''}><b>${count}</b><span class="metric-label">${esc(label)}</span><span class="metric-arrow" aria-hidden="true">›</span></a>`;
+}
+const extra = `
+.btn{text-decoration:none;display:inline-block}.eyebrow{font-size:11px;letter-spacing:1px;color:var(--mute);margin:0 0 4px}.sub{font-size:13px}.context{margin:0 0 12px;max-width:none}.cols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.stack .card{margin-bottom:10px}.card h3{font-size:13px;margin:0 0 4px}.card p{font-size:12px;color:var(--mute);margin:4px 0}.card .source{font-size:12px}.card time{font-size:11px;color:var(--mute)}.source{white-space:nowrap}td small{display:block;color:var(--mute);font-size:11px;margin-top:3px}.section-meta{font-size:12px;color:var(--mute);margin:0 0 6px}.note.block{max-width:none;margin:8px 0 12px}.detail-register{margin-top:16px}.detail-register summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--teal)}.detail-register details{padding:12px 0;border-top:1px solid var(--line)}.register-item{padding:10px 0;border-bottom:1px solid var(--line)}.register-item h3{font-size:13px;margin:0}.register-item p{margin:3px 0;font-size:12px}.ageing div{print-color-adjust:exact}.notice{border-left:3px solid var(--teal);padding-left:10px}.muted{color:var(--mute)}@media(max-width:860px){.cols{grid-template-columns:1fr}.bar{align-items:start}.stack{min-width:0}}@media print{.detail-register{display:none}.card,.wrap{break-inside:avoid}.context,.note.block{font-size:10px}.source{font-size:10px}.cols{grid-template-columns:1.5fr 1fr}.stack .card{padding:7px 9px}.card p{font-size:10px}.card h3{font-size:11px}th,td{font-size:11px;padding:5px 7px}h2{font-size:13px}a{color:var(--teal)}}
+`;
+
+function renderNewsletter(data) {
+  return renderNewsletterDocument(data, `<script>${newsletterScript}\ndocument.addEventListener('DOMContentLoaded', () => initNewsletter(document));<\/script>`);
+}
+
+const newsletterScript = `${matchesMailFilters.toString()}\n${initMailFilters.toString()}\n${initCommentLinks.toString()}\n${initNewsletter.toString()}`;
+
+function renderNewsletterDocument(data, script = '') {
+  const {manager,cutoff,coverage,open=[],events=[],register=[],extraSignals=[],updates=[]} = data;
+  const cadence = data.cadence === 'weekly' ? 'Weekly' : 'Daily';
+  const comments=data.comments===false?null:(data.comments||savedComments);
+  const mailbox=data.backlog?.mailbox||comments?.mailbox;
+  const sourceMeta=new Map();
+  for(const item of [...register,...(data.contextRegister||[]),...events,...updates]){
+    if(!item.webLink)continue;
+    const previous=sourceMeta.get(item.webLink)||{};
+    sourceMeta.set(item.webLink,{...previous,...item,id:item.id||previous.id,subject:item.subject||previous.subject,matterId:item.matterId||previous.matterId});
+  }
+  const issueLinks=new Map();
+  for(const item of open)for(const link of [item.webLink,item.openingEvidence?.webLink]){
+    if(!link)continue;if(!issueLinks.has(link))issueLinks.set(link,new Set());issueLinks.get(link).add(item.issueId||item.id||item.ref);
+  }
+  const source = (value, label='View email ↗',item) => {
+    if (!value) return '<span class="muted">Source unavailable</span>';
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || !['outlook.office.com','outlook.office365.com','outlook.live.com'].includes(url.hostname) || url.username || url.password || url.port) throw new Error('Expected an Outlook HTTPS source URL');
+    const email=`<a class="source" href="${esc(value)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    if(!comments?.baseUrl||!mailbox)return email;
+    const meta=sourceMeta.get(value),linked=issueLinks.get(value);
+    const issue=item?.issueId||item?.matterId||(item?.openedAt?(item.id||item.ref):undefined)||meta?.matterId||(linked?.size===1?[...linked][0]:undefined);
+    const entity=issue?'issue:'+issue:'message:'+(meta?.id||value);
+    const title=item?.title||meta?.subject||meta?.title||'Issue comments';
+    const href=commentUrl(comments.baseUrl,mailbox,entity,title);
+    return `<span class="source-actions">${email}<a class="comment-link" href="${esc(href)}" target="newsletter-issue-comments" rel="noopener noreferrer" aria-label="${esc('Comments: '+title)}" title="Open saved comments"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h7"/></svg></a></span>`;
+  };
+  const age = value => {
+    const hours = (Date.parse(cutoff)-Date.parse(value))/36e5;
+    if (!Number.isFinite(hours) || hours < 0) return {label:'Unknown',band:-1};
+    return {label:hours<1?'<1h':hours<24?`${Math.floor(hours)}h`:`${Math.floor(hours/24)}d`,band:hours<24?0:hours<96?1:hours<192?2:3};
+  };
+  const sorted = [...open].sort((a,b)=>(Date.parse(a.openedAt)||Infinity)-(Date.parse(b.openedAt)||Infinity)||a.ref.localeCompare(b.ref));
+  const signals = [...open.filter(x=>x.signal).map(x=>({...x,signal:x.signal})),...extraSignals].sort((a,b)=>Date.parse(b.latest)-Date.parse(a.latest)||a.ref.localeCompare(b.ref));
+  const bands = ['Under 1 day','1–under 4 days','4–under 8 days','8+ days'];
+  const colours = ['var(--r1)','var(--olive)','var(--r2)','var(--r3)'];
+  const counts = bands.map((_,index)=>open.filter(x=>age(x.openedAt).band===index).length);
+  const tableRow = (item, index) => {
+    const a = age(item.openedAt);
+    const ageLabel = a.band >= 0 && item.openedAtBasis === 'earliest-observed' ? '≥'+a.label : a.label;
+    return `<tr data-mail-row data-issue-types="${esc(issueTypesFor(item).join(' '))}" data-building="${esc(item.property)}" data-age-band="${a.band}"${index >= 5 ? ' hidden' : ''}><td data-mail-search><strong>${esc(item.property)}</strong></td><td data-mail-search>${esc(item.title)}<small class="issue-label">${esc(issueLabelsFor(item))}</small><span hidden>${esc(item.ref)}</span></td><td data-mail-search><time datetime="${esc(item.latest)}">${esc(time(item.latest))} AEDT</time><small>${esc(item.sender)}</small></td><td class="n ${a.band===3?'r':a.band===2?'o':''}"><span class="age-badge age-${a.band}"${item.openedAtBasis === 'earliest-observed' ? ' title="At least this long; original request may predate the available evidence"' : ''}>${esc(ageLabel)}</span></td><td>${source(item.webLink,'View email ↗',item)}</td></tr>`;
+  };
+  const openFilters = open.length ? mailFilters('Filter open correspondence', 'Subject, sender, building or reference', [
+    ['issueTypes', 'Issue', 'All issues', ISSUE_TYPES],
+    ['ageBand', 'Open for', 'All durations', [...bands.map((label, index) => [index, label]), ...(open.some(item => age(item.openedAt).band === -1) ? [[-1, 'Unknown']] : [])]],
+  ]) : '';
+  const registerFilters = register.length ? mailFilters('Filter source messages', 'Subject, sender or reference', [
+    ['issueTypes', 'Issue', 'All issues', ISSUE_TYPES],
+    ['folder', 'Folder', 'All folders', filterValues(register.map(item => item.folder))],
+  ]) : '';
+  const peerMessages = register.filter(item =>
+    (item.direction === 'received' || (!item.direction && item.folder === 'Inbox')) &&
+    /^[^@\s]+@advancestrataconsulting\.com\.au$/i.test(String(item.senderEmail || '').trim())
+  ).sort((a,b) => Date.parse(b.date)-Date.parse(a.date) || a.ref.localeCompare(b.ref));
+  const peerFilters = peerMessages.length ? mailFilters('Filter peer OC managers', 'Subject or sender', [
+    ['issueTypes','Issue','All issues',ISSUE_TYPES],
+  ]) : '';
+  const peerTable = (items, filterable = true) => `<div class="wrap" role="region" aria-label="Emails from peer OC managers" tabindex="0"><table><thead><tr><th scope="col">From</th><th scope="col">Email</th><th scope="col">Received</th><th scope="col">Source</th></tr></thead><tbody>${items.map((item,index) => `<tr${filterable ? ' data-mail-row data-peer-message="'+esc(item.ref)+'" data-issue-types="'+esc(issueTypesFor(item).join(' '))+'"'+(index>=5?' hidden':'') : ''}><td data-mail-search>${esc(item.sender)}</td><td data-mail-search>${esc(item.subject)}<small class="issue-label">${esc(issueLabelsFor(item))}</small></td><td>${esc(time(item.date))} AEDT</td><td>${source(item.webLink,'View email ↗',item)}</td></tr>`).join('')}${filterable?`<tr data-mail-empty${items.length?' hidden':''}><td colspan="4">No emails match your filters.</td></tr>`:''}</tbody></table></div>`;
+  const peerSection = `<section class="peer-section" aria-labelledby="peer-title" data-mail-table data-preview-limit="5"><h2 id="peer-title">Peer OC managers <span class="section-count">${peerMessages.length}</span></h2>${peerMessages.length ? peerFilters+'<p class="section-meta" data-mail-count role="status">'+Math.min(5,peerMessages.length)+' of '+peerMessages.length+' shown</p>'+peerTable(peerMessages)+'<button type="button" class="btn show-all" data-show-all hidden>Show all</button>' : '<p class="section-meta">No emails from peer OC managers.</p>'}${peerMessages.length > 5 ? `<details class="peer-overflow" data-filter-fallback><summary>View ${peerMessages.length-5} more emails</summary>${peerTable(peerMessages.slice(5),false)}</details>` : ''}</section>`;
+  const shownEvents=events.slice(0,data.maxEvents ?? events.length);
+  const buildings = groupOpenByBuilding(open);
+  const buildingCard = building => `<details class="building-card"><summary><span>${esc(building.name)}</span><span class="building-count">${building.issues.length} open ${building.issues.length === 1 ? 'issue' : 'issues'}</span></summary><div class="building-issues">${building.issues.map(issue => {
+    const items = [...issue.items].sort((a,b)=>Date.parse(b.latest)-Date.parse(a.latest));
+    const latest = items[0];
+    const opening = [...items].filter(item=>Number.isFinite(Date.parse(item.openedAt))).sort((a,b)=>Date.parse(a.openedAt)-Date.parse(b.openedAt))[0];
+    const duration = age(opening?.openedAt);
+    return `<article class="building-issue"><h3>${esc(latest.title)}</h3><p><span class="age-badge age-${duration.band}">Open for ${opening?.openedAtBasis === 'earliest-observed' && duration.band >= 0 ? '≥' : ''}${esc(duration.label)}</span> <span>Latest email · ${esc(time(latest.latest))} AEDT</span></p>${items.map(item=>source(item.webLink,items.length > 1 ? esc(item.ref)+' ↗' : 'View email ↗',item)).join(' · ')}</article>`;
+  }).join('')}</div></details>`;
+  const buildingSection = `<section class="buildings-section" aria-labelledby="buildings-title"><h2 id="buildings-title">Buildings</h2>${buildings.length ? `<div class="building-list">${buildings.slice(0,5).map(buildingCard).join('')}</div>${buildings.length > 5 ? `<details class="building-overflow"><summary>View ${buildings.length-5} more buildings / groups</summary><div class="building-list">${buildings.slice(5).map(buildingCard).join('')}</div></details>` : ''}` : '<p class="section-meta">No open issues in this snapshot.</p>'}</section>`;
+  const shownSignals=signals.slice(0,data.maxSignals ?? signals.length);
+  const eventCard=(e,full=false)=>`<article class="card"><h3>${esc(e.dateLabel || [e.day,e.date,e.month || 'NOV'].join(' '))} · ${esc(e.title)}</h3><p>${esc(full ? e.detail : brief(e.summary || e.detail))}</p>${source(e.webLink)}</article>`;
+  const signalCard=(s,full=false)=>`<article class="card"><h3>${esc(s.property)} · ${esc(s.title)}</h3><p>${esc(full ? s.signal : brief(s.attentionSummary || s.summary || s.signal))}</p><time datetime="${esc(s.latest)}">${esc(time(s.latest))} AEDT</time> · ${source(s.webLink,'View email ↗',s)}</article>`;
+  return `<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${esc(manager)} · ${cadence} newsletter</title>${font}${script}<style>${css}\n${extra}\n${design}\n@media print{.context,.note.block{font-size:10px}.source,.card .source{font-size:10px}.cols{grid-template-columns:1.5fr 1fr}.stack .card{padding:7px 9px}.card p{font-size:10px}.card h3{font-size:11px}th,td{font-size:11px;padding:5px 7px}h2{font-size:13px}}</style></head><body><main>
+<div class="bar"><div><p class="eyebrow">ADVANCE STRATA · ${cadence.toUpperCase()} NEWSLETTER${data.fictional?' · FICTIONAL SAMPLE':''}</p><h1>${esc(manager)}’s ${cadence.toLowerCase()} brief</h1><p class="sub">${esc(data.periodLabel || time(cutoff)+' AEDT')}</p></div></div>
+<div class="tiles">${metricTile(open.length, 'Selected open threads', 'open-title', '[data-preview-limit]', '', 'Email-inferred source items; conversation grouping is unavailable')}${metricTile(register.length, data.messageLabel || 'Messages scanned', 'source-register', '#source-register')}${metricTile(events.length, 'Upcoming dated events', 'events-title', '#all-events', 'events-section')}${metricTile(signals.length, 'Items with attention signals', 'signals-title', '#all-signals', 'signals-section')}</div>
+<section aria-labelledby="age-title"><h2 id="age-title">Time open</h2><div class="ageing" aria-label="Open duration of carried outstanding matters">${counts.map((count,i)=>count?`<div style="flex:${count};background:${colours[i]}">${count}</div>`:'').join('')||'<span class="empty">No open items in this snapshot.</span>'}</div><div class="legend">${bands.map((label,i)=>`<span><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="${colours[i]}"/></svg> ${label} · ${counts[i]}</span>`).join('')}</div></section>
+<div class="cols"><div><section aria-labelledby="open-title" data-mail-table data-preview-limit="5"><h2 id="open-title">Open correspondence</h2>${openFilters}<p class="section-meta" data-mail-count role="status">${Math.min(5,open.length)} of ${open.length} shown</p><div class="wrap" role="region" aria-label="Open correspondence" tabindex="0"><table><thead><tr><th scope="col">Building</th><th scope="col">Subject</th><th scope="col">Latest email</th><th scope="col">Open for</th><th scope="col">Source</th></tr></thead><tbody>${sorted.map(tableRow).join('')}<tr data-mail-empty${open.length ? ' hidden' : ''}><td colspan="5">${open.length ? 'No emails match your filters.' : 'No selected open items.'}</td></tr></tbody></table></div></section>${updates.length ? `<section class="progress-section"><h2>${cadence === 'Weekly' ? 'This week’s updates' : 'Latest updates'}</h2><div class="card">${updates.map(u=>`<p>${esc(brief(u.summary || u.text))} · ${source(u.webLink)}</p>`).join('')}</div></section>` : ''}${buildingSection}${peerSection}</div>
+<div><section class="events-section" aria-labelledby="events-title"><h2 id="events-title">Upcoming events &amp; meetings</h2><p class="section-meta">Next 30 days · ${shownEvents.length} of ${events.length}${events.length>shownEvents.length ? ' · <a href="#all-events">Full list ↓</a>' : ''}</p><div class="stack">${shownEvents.map(e=>eventCard(e)).join('')||'<div class="card empty">No upcoming events.</div>'}</div></section><section class="signals-section" aria-labelledby="signals-title"><h2 id="signals-title">Needs attention</h2><p class="section-meta">${shownSignals.length} of ${signals.length} shown${signals.length>shownSignals.length ? ' · <a href="#all-signals">Full list ↓</a>' : ''}</p><div class="stack">${shownSignals.map(s=>signalCard(s)).join('')||'<div class="card empty">No attention items.</div>'}</div></section></div></div>
+<div class="detail-register"><details id="source-details"><summary>Source details</summary><p class="note block">${esc(coverage)}</p><p class="note block">${esc(data.limits)}</p>${data.dispositions?.length ? `<details id="dismissed-issues"><summary>Dismissed issues · ${data.dispositions.length}</summary><p class="note block">Removed from open-work counts by the deleted-source dismissal policy. This is not confirmation of completed work. Workflow dispositions applied at ${esc(time(data.dispositionCutoff||cutoff))} AEDT; email reporting coverage remains unchanged.</p>${data.dispositions.map(d=>`<article class="register-item"><h3>${esc(d.id)} · ${esc(d.property)} · ${esc(d.title)}</h3><p>${esc(d.reason)}</p><p>${esc(time(d.at))} AEDT · ${esc(d.basis)}</p></article>`).join('')}</details>` : ''}${data.contextRegister?.length ? `<details id="context-register"><summary>Related context sources · ${data.contextRegister.length}</summary>${data.contextRegister.map(m=>`<article class="register-item"><h3>${esc(m.subject)}</h3><p>${esc(time(m.date))} AEDT · ${esc(m.sender)} · ${source(m.webLink)}</p></article>`).join('')}</details>` : ''}<p class="note block">As at ${esc(time(cutoff))} AEDT. Fixed snapshot; no automatic refresh. Open status is inferred from reviewed email; deleted-source dismissals are separate workflow decisions. Open duration is measured from the earliest evidenced outstanding request and does not reset on a reply. ≥ marks a minimum age where the original opening date is unknown. Latest email is shown separately. Age colours show open duration, not severity. Physical completion and payment receipt are unverified. Email links open the supporting message directly in Outlook.</p></details>${updates.length ? `<details id="all-updates"><summary>All updates · ${updates.length}</summary>${updates.map(u=>`<article class="register-item"><p>${esc(u.text)}</p>${source(u.webLink)}</article>`).join('')}</details>` : ''}${events.length ? `<details id="all-events"><summary>All events · ${events.length}</summary><div class="stack">${events.map(e=>eventCard(e,true)).join('')}</div></details>` : ''}${signals.length ? `<details id="all-signals"><summary>All attention items · ${signals.length}</summary><div class="stack">${signals.map(s=>signalCard(s,true)).join('')}</div></details>` : ''}<details id="full-open"><summary>All open items · ${open.length}</summary>${sorted.map(item=>`<article class="register-item"><h3>${esc(item.ref)} · ${esc(item.property)} · ${esc(item.title)}</h3><p>${esc(item.note)}</p>${item.contextReview?.assessment === 'uncertain' ? `<p class="note block">Related-email review incomplete: ${esc(item.contextReview.reason)} ${esc(item.contextReview.limits.join(' '))}</p>` : ''}<p>Open for ${item.openedAtBasis === 'earliest-observed' && age(item.openedAt).band >= 0 ? '≥' : ''}${esc(age(item.openedAt).label)}${item.openedAt ? ' · Since '+esc(time(item.openedAt))+' AEDT' : ''}${item.openingEvidence?.webLink ? ' · '+source(item.openingEvidence.webLink,'Opening email ↗',item) : ''}</p><p>Latest email: ${esc(time(item.latest))} AEDT · ${esc(item.sender)} · ${source(item.webLink,'View email ↗',item)}</p></article>`).join('')}</details><details id="source-register" data-mail-table><summary>All messages · ${register.length}</summary>${registerFilters}${register.length ? `<p class="section-meta" data-mail-count role="status">${register.length} of ${register.length} source messages</p>` : ''}<div class="wrap"><table><thead><tr><th scope="col">Reference / folder</th><th scope="col">Email</th><th scope="col">Review note</th><th scope="col">Source</th></tr></thead><tbody>${register.map(m=>`<tr data-mail-row data-issue-types="${esc(issueTypesFor(m).join(' '))}" data-folder="${esc(m.folder)}"><td data-mail-search>${esc(m.ref)} · ${esc(m.folder)}<small>${esc(time(m.date))} AEDT</small></td><td data-mail-search>${esc(m.subject)}<small>${esc(m.sender)}</small><small class="issue-label">${esc(issueLabelsFor(m))}</small></td><td>${esc(m.note)}</td><td>${source(m.webLink)}</td></tr>`).join('')}<tr data-mail-empty${register.length ? ' hidden' : ''}><td colspan="4">${register.length ? 'No emails match your filters.' : 'No source messages in this snapshot.'}</td></tr></tbody></table></div></details></div>
+<dialog id="metric-dialog" class="metric-dialog" aria-labelledby="metric-dialog-title"><header class="metric-dialog-header"><h2 id="metric-dialog-title"></h2><form method="dialog"><button class="btn" autofocus>Close</button></form></header><div class="metric-dialog-content"></div></dialog></main></body></html>`;
+}
+
+
+// Fictional design-review data only. No mailbox calls, tokens or invented source URLs.
+const BASE_CUTOFF = '2026-11-23T22:00:00Z';
+const buildings = {
+  harbour: 'Harbour Gardens', banksia: 'Banksia Court', river: 'Riverwalk',
+  acacia: 'Acacia Place', unknown: 'Building unconfirmed', admin: 'Administration / portfolio',
+};
+const definitions = [
+  ['M01','harbour','Confirm foyer lighting quote decision','2026-11-02T22:00:00Z',['maintenance','new-proposal'],'Needs my response','Committee requests a decision on the revised lighting quote.','Committee approval remains pending before the contractor can proceed.'],
+  ['M02','banksia','Confirm roof inspection access','2026-11-09T22:00:00Z',['maintenance'],'Waiting on others','Contractor awaits confirmation of roof access for the inspection.',null],
+  ['M03','harbour','Approve garden invoice for payment','2026-11-15T22:00:00Z',['maintenance','invoice-pending-payment'],'Needs my response','The garden invoice is awaiting committee approval for payment.','Payment approval is still outstanding; no payment confirmation is available.'],
+  ['M04','river','Review current AGM document pack','2026-11-18T22:00:00Z',['agm-doc-pack-review'],'Needs my response','Review the current draft agenda and budget before pack distribution.',null],
+  ['M05','acacia','Review owners corporation certificate','2026-11-20T22:00:00Z',['oc-certificate-review'],'Needs my response','The conveyancer requests review of the draft owners corporation certificate.',null],
+  ['M06','river','Confirm AGM attendance arrangements','2026-11-22T22:00:00Z',['agm-meeting'],'Waiting on others','The secretary is confirming attendance and meeting room access.',null],
+  ['M07','unknown','Identify building for access enquiry',null,['general-enquiry'],'Needs my response','The sender has not identified the building for their access enquiry.',null],
+  ['M08','admin','Confirm portfolio handover checklist','2026-11-23T21:00:00Z',['other'],'Waiting on others','A peer manager is checking the portfolio handover checklist.',null],
+];
+
+function createDemo() {
+  const matters = definitions.map(([id,buildingId,title,openedAt,issueTypes,workflow,note,signal], i) => ({
+    id, ref:id, status:'open', buildingId, buildingName:buildings[buildingId], property:buildings[buildingId],
+    issueId:`ISSUE-${id}`, identityReason:'Explicit building and request identity in this authored fictional scenario.',
+    title, openedAt, openedAtBasis:id==='M01'?'earliest-observed':'confirmed', issueTypes, workflow, note, signal,
+    attentionSummary:signal, latest:`2026-11-23T${String(14+i).padStart(2,'0')}:00:00Z`,
+    sender:i%2?'Sample contractor':'Sample committee member',
+    history:[{at:openedAt || '2026-11-23T20:00:00Z',text:note,kind:'Opening context'}],
+  }));
+  const register=matters.map((m,i)=>({ref:`E${String(i+1).padStart(2,'0')}`,matterId:m.id,subject:m.title,
+    date:m.latest,folder:'Inbox',direction:'received',sender:m.sender,senderEmail:`sender${i}@example.test`,
+    issueTypes:m.issueTypes,note:m.note}));
+  const peerContexts = [
+    ['AGM draft budget comments','agm-doc-pack-review','M04','The current AGM budget draft needs a final review.'],
+    ['Handover checklist update','other','M08','Checklist received; several handover confirmations remain outstanding.'],
+    ['AGM room arrangements','agm-meeting','M06','The secretary is checking meeting room access.'],
+    ['OC certificate review notes','oc-certificate-review','M05','Review notes for the owners corporation certificate are available.'],
+    ['Portfolio meeting notes','other',null,'Informational meeting notes; no outstanding request established.'],
+    ['Owner enquiry referred','general-enquiry','M07','Building identity is still missing from the access enquiry.'],
+  ];
+  peerContexts.forEach(([subject,type,matterId,note],i)=>register.push({ref:`P0${i+1}`,matterId,subject,note,
+    date:`2026-11-23T${String(16+i).padStart(2,'0')}:30:00Z`,folder:'Inbox',direction:'received',
+    sender:['Alex · sample OC manager','Jordan · sample OC manager'][i%2],
+    senderEmail:`fictional-peer-${i+1}@advancestrataconsulting.com.au`,issueTypes:[type]}));
+  return {cutoff:BASE_CUTOFF,step:0,matters,register,changed:[],resolutions:[],updates:[],events:[
+    {id:'V1',matterId:'M02',dateLabel:'26 NOV · 10:00 am',title:'Roof inspection',summary:'Banksia Court inspection is proposed; roof access still needs confirmation.',detail:'Proposed contractor inspection on 26 November at 10 am. Access is not yet confirmed.'},
+    {id:'V2',matterId:'M04',dateLabel:'27 NOV · 3:00 pm',title:'AGM pack review',summary:'Riverwalk’s draft agenda and budget need review before distribution.',detail:'Fictional review checkpoint for the current AGM pack.'},
+    {id:'V3',matterId:'M06',dateLabel:'30 NOV · 6:00 pm',title:'Annual general meeting',summary:'Riverwalk’s meeting is scheduled; attendance arrangements remain pending.',detail:'Fictional meeting date; the secretary is confirming attendance and room access.'},
+  ]};
+}
+
+function advanceDemo(previous) {
+  if(previous.step>=3)return previous;
+  const next=structuredClone(previous), step=++next.step;
+  const at=`2026-11-23T22:0${step}:00Z`;
+  next.cutoff=at;
+  let matter,text,subject;
+  if(step===1){
+    matter=next.matters.find(m=>m.id==='M02');
+    subject='Roof inspection: access still required';
+    text='The contractor confirms availability; roof access is still awaiting confirmation.';
+    matter.note=text;matter.signal='Inspection is approaching and access remains unconfirmed.';
+    matter.attentionSummary=matter.signal;matter.workflow='Needs my response';
+  } else if(step===2){
+    text='The building manager reports a lift fault and requests a contractor callout.';
+    matter={id:'M09',ref:'M09',status:'open',buildingId:'banksia',buildingName:buildings.banksia,
+      property:buildings.banksia,issueId:'ISSUE-M09',identityReason:'The fictional report explicitly identifies Banksia Court and a separate lift fault.',
+      title:'Arrange lift fault callout',openedAt:at,openedAtBasis:'confirmed',issueTypes:['maintenance'],
+      workflow:'Needs my response',note:text,signal:'A lift fault has been reported; a contractor callout is requested.',history:[]};
+    subject='Lift fault callout requested';next.matters.push(matter);
+  } else {
+    matter=next.matters.find(m=>m.id==='M01');
+    subject='Foyer lighting quote: committee decision confirmed';
+    text='The committee explicitly approves the quote, resolving the request for a decision.';
+    matter.status='resolved';matter.resolvedAt=at;matter.resolutionReason=text;matter.note=text;matter.signal=null;
+    next.resolutions.push({id:matter.id,at,reason:text});
+  }
+  matter.latest=at;matter.sender=step===3?'Sample committee chair':'Sample building manager';
+  matter.history.push({at,text,kind:step===3?'Explicit resolution':'Incoming email'});
+  if(!next.changed.includes(matter.id))next.changed.push(matter.id);
+  next.register.push({ref:`SIM-${step}`,matterId:matter.id,subject,date:at,folder:'Inbox',direction:'received',
+    sender:matter.sender,senderEmail:'fictional-sender@example.test',issueTypes:[...matter.issueTypes],note:text});
+  next.updates.unshift({matterId:matter.id,summary:text,text});
+  return next;
+}
+
+function newsletterData(state) {
+  return {manager:'Sample manager',cadence:'daily',fictional:true,cutoff:state.cutoff,
+    periodLabel:'24 November 2026 · Demo mailbox',
+    coverage:'Fictional prototype only. No mailbox has been connected or scanned. Displayed counts describe simulated records. Selected open threads counts tracked source matters, not distinct Outlook conversations. The reporting-period inventory excludes historical opening context.',
+    limits:'All classifications, buildings and relationships were explicitly authored for this demo. Building unconfirmed and Administration / portfolio are kept separate. The prototype uses memory only; reload or Reset demo restores the starting scenario. Workflow choices do not close matters. Production requires an authenticated backend and one evidence-reviewed per-mailbox backlog shared across daily and weekly views.',
+    open:state.matters.filter(m=>m.status==='open'),register:state.register,events:state.events,
+    updates:state.updates.length?state.updates:[{summary:'Riverwalk’s current AGM pack is ready for the manager’s review.',text:'Fictional progress update: the current draft agenda and budget have been assembled for review.'}],
+  };
+}
+
+let state=createDemo(), automatic=false, timer=null, feedback='';
+const workspace=document.getElementById('workspace');
+const displayTime=value=>value?time(value)+' AEDT':'Unknown';
+const matterButton=(id,label='View details')=>`<button type="button" class="detail-trigger" data-matter="${esc(id)}">${esc(label)}</button>`;
+
+function rememberedFilters(){
+  return [...workspace.querySelectorAll('[data-mail-table]')].filter(s=>!s.closest('dialog')).map(section=>({
+    key:section.id||section.getAttribute('aria-labelledby'),
+    values:[...section.querySelectorAll('.mail-filters input,.mail-filters select')].map(f=>f.value),
+  }));
+}
+
+function render(){
+  const previousDrawer=workspace.querySelector('#issue-drawer[open]');
+  const drawerEntity=previousDrawer?{matter:previousDrawer.dataset.matter,message:previousDrawer.dataset.message}:null;
+  const saved=rememberedFilters();
+  const expanded=[...workspace.querySelectorAll('details[open]')].filter(d=>d.id).map(d=>d.id);
+  const buildingExpanded=[...workspace.querySelectorAll('.building-card[open]')].map(d=>d.dataset.buildingId);
+  const html=renderNewsletterDocument(newsletterData(state));
+  const page=new DOMParser().parseFromString(html,'text/html');
+  workspace.replaceChildren(document.importNode(page.querySelector('main'),true));
+  const main=workspace.querySelector('main');
+  main.querySelector('h1').textContent='My workspace';
+  main.querySelector('.eyebrow').textContent='ADVANCE STRATA · FICTIONAL DEMO';
+  main.querySelector('.sub').textContent='Tue 24 November · Sample manager';
+  main.querySelector('.bar').insertAdjacentHTML('beforeend',`<div class="demo-actions"><button class="btn primary" data-action="simulate" ${state.step===3?'disabled':''}>${state.step===3?'Demo complete':'Demo email'}</button><details class="demo-options"><summary aria-label="Demo options">Options</summary><div><label><input type="checkbox" id="auto-demo" ${automatic?'checked':''} ${state.step===3?'disabled':''}>Auto updates · 12s</label><button class="btn" data-action="reset">Reset demo</button><small>${state.step?`Simulated sync · ${esc(displayTime(state.cutoff))}`:'Outlook not connected'}</small></div></details></div>`);
+  main.querySelector('.bar').insertAdjacentHTML('afterend',`<p class="demo-feedback" role="status" aria-live="polite">${esc(feedback)}</p>`);
+
+  const openSection=main.querySelector('#open-title').closest('section');
+  const filters=openSection.querySelector('.mail-filters');
+  if(filters)filters.querySelector('input').placeholder='Search issues';
+  if(filters)filters.insertAdjacentHTML('beforeend',`<label>Working status<select data-filter-key="workflow"><option value="">All statuses</option><option>Needs my response</option><option>Waiting on others</option></select></label><label>Activity<select data-filter-key="changed"><option value="">All activity</option><option value="yes">Changed in demo</option></select></label>`);
+  const sorted=[...state.matters.filter(m=>m.status==='open')].sort((a,b)=>(Date.parse(a.openedAt)||Infinity)-(Date.parse(b.openedAt)||Infinity)||a.ref.localeCompare(b.ref));
+  openSection.querySelectorAll('[data-mail-row]').forEach((row,index)=>{
+    const m=sorted[index],cell=row.children[1];
+    row.dataset.workflow=m.workflow;row.dataset.changed=state.changed.includes(m.id)?'yes':'no';
+    cell.firstChild.replaceWith(Object.assign(document.createElement('button'),{type:'button',className:'detail-trigger',textContent:m.title}));
+    cell.querySelector('button').dataset.matter=m.id;
+    cell.insertAdjacentHTML('beforeend',`<span class="workflow-label">${esc(m.workflow)}</span>${state.changed.includes(m.id)?'<span class="new-label">Updated in demo</span>':''}`);
+    row.lastElementChild.classList.add('source-cell');row.lastElementChild.innerHTML=matterButton(m.id);
+    row.children[0].classList.add('issue-building');row.children[1].classList.add('issue-subject');
+    row.children[2].classList.add('issue-latest');row.children[3].classList.add('issue-age');
+  });
+  openSection.insertAdjacentHTML('beforeend','<button class="btn show-all" type="button" data-show-all hidden>Show all</button>');
+  const allMessages=main.querySelector('#source-register');
+  allMessages.querySelectorAll('[data-mail-row]').forEach((row,index)=>{
+    const source=state.register[index];
+    row.lastElementChild.innerHTML=`<button type="button" class="detail-trigger" data-message="${esc(source.ref)}">View message</button>`;
+    row.children[0].classList.add('message-meta');row.children[1].classList.add('message-title');
+    row.children[2].classList.add('message-note');row.children[3].classList.add('message-action');
+    const button=Object.assign(document.createElement('button'),{type:'button',className:'detail-trigger',textContent:source.subject});
+    button.dataset.message=source.ref;row.children[1].firstChild.replaceWith(button);
+  });
+  main.querySelectorAll('[data-peer-message]').forEach(row=>{
+    row.lastElementChild.innerHTML=`<button type="button" class="detail-trigger" data-message="${esc(row.dataset.peerMessage)}">View message</button>`;
+    row.children[0].classList.add('message-sender');row.children[1].classList.add('message-title');
+    row.children[2].classList.add('message-date');row.children[3].classList.add('message-action');
+    const source=state.register.find(m=>m.ref===row.dataset.peerMessage);
+    const button=Object.assign(document.createElement('button'),{type:'button',className:'detail-trigger',textContent:source.subject});
+    button.dataset.message=source.ref;row.children[1].firstChild.replaceWith(button);
+  });
+  // Keep all filtering behavior, but reveal the less-used dropdowns only on demand.
+  for(const section of main.querySelectorAll('[data-mail-table]')){
+    const controls=section.querySelector('.mail-filters');if(!controls)continue;
+    const advanced=document.createElement('details');advanced.className='filter-disclosure';
+    advanced.id=`filters-${section.id||section.querySelector('h2')?.id}`;
+    const summary=document.createElement('summary');summary.textContent='Filters';advanced.append(summary);
+    const grid=document.createElement('div');grid.className='filter-grid';advanced.append(grid);
+    for(const field of [...controls.children])if(!field.classList.contains('mail-search'))grid.append(field);
+    controls.append(advanced);
+    const updateFilterCount=()=>{
+      const count=[...grid.querySelectorAll('select')].filter(f=>f.value).length;
+      summary.textContent=count?`Filters (${count})`:'Filters';
+    };
+    controls.addEventListener('change',updateFilterCount);
+    controls.addEventListener('click',event=>{if(event.target.closest('[data-clear-filters]')){queueMicrotask(updateFilterCount);}});
+    updateFilterCount();
+  }
+  const peer=main.querySelector('.peer-section');
+  const peerHeading=peer.querySelector('h2');
+  const peerDetails=document.createElement('details');peerDetails.className='peer-collapse';peerDetails.id='peer-expand';
+  const peerSummary=document.createElement('summary');peerSummary.id='peer-title';peerSummary.innerHTML=peerHeading.innerHTML;peerDetails.append(peerSummary);
+  for(const child of [...peer.children])if(child!==peerHeading)peerDetails.append(child);
+  peerHeading.replaceWith(peerDetails);
+  const groups=groupOpenByBuilding(state.matters.filter(m=>m.status==='open'));
+  main.querySelectorAll('.building-card').forEach((card,index)=>{
+    const group=groups[index];card.dataset.buildingId=group.id;
+    card.querySelectorAll('.building-issue').forEach((issue,i)=>{
+      issue.querySelectorAll('.muted').forEach(el=>el.remove());
+      issue.insertAdjacentHTML('beforeend',matterButton(group.issues[i].items[0].id));
+    });
+    card.open=buildingExpanded.includes(group.id);
+  });
+  for(const section of main.querySelectorAll('.events-section'))section.querySelectorAll('.card').forEach((card,i)=>{
+    card.querySelector('.muted')?.remove();
+    if(state.events[i]?.matterId)card.insertAdjacentHTML('beforeend',matterButton(state.events[i].matterId));
+  });
+  const signals=state.matters.filter(m=>m.status==='open'&&m.signal).sort((a,b)=>Date.parse(b.latest)-Date.parse(a.latest)||a.ref.localeCompare(b.ref));
+  for(const section of main.querySelectorAll('.signals-section'))section.querySelectorAll('.card').forEach((card,i)=>{
+    card.querySelector('.muted')?.remove();
+    if(signals[i])card.insertAdjacentHTML('beforeend',matterButton(signals[i].id));
+  });
+  const details=main.querySelector('#source-details');
+  details.lastElementChild.textContent=`Scenario as at ${displayTime(state.cutoff)}. Updates are simulated only; this page has no live sync. Open duration uses the earliest evidenced outstanding request and does not reset on replies. ≥ indicates a minimum known age; Unknown means opening evidence is unavailable. No Outlook message links are invented for this demo. Production items will retain exact source links opening Outlook in a new tab.`;
+  if(state.resolutions.length)main.querySelector('.progress-section .card').insertAdjacentHTML('beforeend',`<p>${matterButton('M01','View resolved quote decision')}</p>`);
+  main.insertAdjacentHTML('beforeend',`<dialog class="issue-drawer" id="issue-drawer" aria-labelledby="drawer-title"><header class="drawer-header"><div><p class="eyebrow" id="drawer-building"></p><h2 id="drawer-title"></h2></div><form method="dialog"><button class="btn" aria-label="Close details">Close</button></form></header><div class="drawer-body"></div><footer class="drawer-footer"><button class="btn" disabled title="No real source message exists in this fictional demo">Open in Outlook</button><p>Available when a real mailbox and source message are connected.</p></footer></dialog>`);
+  for(const {key,values} of saved){
+    const section=[...main.querySelectorAll('[data-mail-table]')].find(s=>(s.id||s.getAttribute('aria-labelledby'))===key);
+    section?.querySelectorAll('.mail-filters input,.mail-filters select').forEach((field,i)=>{field.value=values[i]||'';});
+  }
+  for(const id of expanded){const d=document.getElementById(id);if(d?.tagName==='DETAILS')d.open=true;}
+  initNewsletter(main);
+  for(const disclosure of main.querySelectorAll('.filter-disclosure')){
+    const count=[...disclosure.querySelectorAll('select')].filter(s=>s.value).length;
+    disclosure.querySelector('summary').textContent=count?`Filters (${count})`:'Filters';
+  }
+  if(drawerEntity?.matter)showMatter(drawerEntity.matter);
+  else if(drawerEntity?.message)showMessage(drawerEntity.message);
+}
+
+function openDrawer({title,building,body}){
+  const drawer=document.getElementById('issue-drawer');
+  const metric=document.getElementById('metric-dialog');if(metric.open)metric.close();
+  drawer.querySelector('#drawer-title').textContent=title;
+  drawer.querySelector('#drawer-building').textContent=building;
+  drawer.querySelector('.drawer-body').innerHTML=body;
+  if(!drawer.open)drawer.showModal();
+}
+
+function showMatter(id){
+  const m=state.matters.find(item=>item.id===id);if(!m)return;
+  const hours=m.openedAt?(Date.parse(state.cutoff)-Date.parse(m.openedAt))/36e5:null;
+  const duration=hours===null?'Unknown':(m.openedAtBasis==='earliest-observed'?'≥':'')+(hours<24?Math.floor(hours)+'h':Math.floor(hours/24)+'d');
+  openDrawer({title:m.title,building:m.property,body:`<div class="drawer-facts"><div><small>${m.status==='resolved'?'Duration at resolution':'Open for'}</small><strong>${esc(duration)}</strong></div><div><small>Latest email</small><strong>${esc(displayTime(m.latest))}</strong></div></div><h3>Current position</h3><p>${esc(m.note)}</p><p class="issue-label">${esc(issueLabelsFor(m))}</p>${m.status==='resolved'?`<div class="resolution"><strong>Resolved in this demo</strong><p>${esc(m.resolutionReason)}</p></div>`:`<label for="workflow-select">Working status</label><select id="workflow-select" data-workflow="${esc(m.id)}"><option ${m.workflow==='Needs my response'?'selected':''}>Needs my response</option><option ${m.workflow==='Waiting on others'?'selected':''}>Waiting on others</option></select><p class="filter-note">Changing working status leaves the issue open and preserves its opening date.</p>`}<h3>Activity &amp; evidence</h3><ol class="timeline">${[...m.history].reverse().map(e=>`<li><time>${esc(displayTime(e.at))} · ${esc(e.kind)}</time><p>${esc(e.text)}</p></li>`).join('')}</ol><h3>Related messages</h3>${state.register.filter(s=>s.matterId===id).map(s=>`<p><button class="detail-trigger" data-message="${esc(s.ref)}">${esc(s.subject)}</button><br><small>${esc(s.sender)} · ${esc(displayTime(s.date))}</small></p>`).join('')||'<p>No reporting-period message in this scenario.</p>'}`});
+  const drawer=document.getElementById('issue-drawer');drawer.dataset.matter=id;delete drawer.dataset.message;
+}
+
+function showMessage(ref){
+  const m=state.register.find(item=>item.ref===ref);if(!m)return;
+  openDrawer({title:m.subject,building:'Fictional source message',body:`<p><strong>${esc(m.sender)}</strong><br>${esc(m.senderEmail)}<br>${esc(displayTime(m.date))}</p><p class="issue-label">${esc(issueLabelsFor(m))}</p><h3>Reviewed summary</h3><p>${esc(m.note)}</p>${m.matterId?`<h3>Tracked issue</h3><p>${matterButton(m.matterId,state.matters.find(x=>x.id===m.matterId).title)}</p>`:'<p>No outstanding matter is established for this informational message.</p>'}`});
+  const drawer=document.getElementById('issue-drawer');drawer.dataset.message=ref;delete drawer.dataset.matter;
+}
+
+function simulate(){
+  if(state.step===3)return;
+  state=advanceDemo(state);
+  feedback=[
+    '',
+    'New roof inspection reply. Latest email updated; the original opening date is preserved.',
+    'New lift fault received. Open matters, message count, Buildings and attention cards updated.',
+    'Explicit quote approval received. The decision request is resolved and retained in history.',
+  ][state.step];
+  if(state.step===3){automatic=false;clearInterval(timer);timer=null;}
+  render();
+}
+
+workspace.addEventListener('click',event=>{
+  const button=event.target.closest('button');if(!button)return;
+  if(button.dataset.matter)showMatter(button.dataset.matter);
+  else if(button.dataset.message)showMessage(button.dataset.message);
+  else if(button.dataset.action==='simulate')simulate();
+  else if(button.dataset.action==='reset'){
+    clearInterval(timer);timer=null;automatic=false;state=createDemo();feedback='Demo reset. All sample data and working statuses restored.';render();
+  }
+});
+workspace.addEventListener('change',event=>{
+  if(event.target.id==='auto-demo'){
+    automatic=event.target.checked;clearInterval(timer);timer=automatic?setInterval(simulate,12000):null;
+  } else if(event.target.dataset.workflow){
+    const id=event.target.dataset.workflow;state.matters.find(m=>m.id===id).workflow=event.target.value;
+    feedback='Working status updated in this demo. The issue remains open.';
+    render();showMatter(id);document.getElementById('workflow-select').focus();
+  }
+});
+render();
+
+})();</script></body></html>
