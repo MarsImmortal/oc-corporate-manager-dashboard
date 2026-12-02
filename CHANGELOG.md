@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Temporarily removed the Building dropdown filter from newsletter/application correspondence, retaining the Buildings section and other filters.
+
+- Added the owner-approved deleted-source dismissal policy, preserving issue/email/comment history while removing dismissed issues from newsletter counts. Strengthened related-email review so generic folder inventories cannot substitute for issue-specific searches, and added targeted corrections that do not advance global mailbox coverage.
+
+- Migrated and verified cloud newsletter execution with an authenticated source bundle, versioned runtime backlog, evidence storage, exact-recipient delivery reservations and separate accepted-send receipts. Migrated existing state, verified a cloud test send with an HTML attachment to the three daily recipients, enabled daily 8am Sydney and weekly Tuesday 9am cloud schedules, and paused both local schedules. Main dashboard changes remain unstaged for manual commits.
+
+- Added a stable online newsletter reader with daily/weekly editions, company-email sign-in, embedded existing comment rooms and an authenticated runtime publisher. Edition uploads preserve the reporting cutoff, resist older-run replacement and verify stored HTML; GitHub changes remain available for manual commits.
+
+- Expanded newsletter comment participation on 25 November 2026: anyone with the newsletter/comment-service link can sign in to read and add comments, without the original three-person allowlist. Anonymous comment access remains rejected.
+
+- Added a chat icon beside newsletter sources and an embedded issue-comment panel, with a private hosted comment store, authenticated authors, timestamps, retry-safe saves and persistent issue identities across editions. Workflow notes do not change email-evidenced backlog status. First-time sign-in is separate from the embedded commenting interaction.
+
+- Added deeper related-email review for both newsletter cadences through the existing Outlook connector, with full-body retrieval, accessible Archive checks, per-matter coverage history and a backlog guard against closure from incomplete related-mail review. No separate Graph integration is required; full-conversation completeness is not asserted.
+
+- Added a separate fictional interactive manager workspace prototype using the approved renderer. Includes a compact laptop layout, phone issue/message cards, expandable filters and peer mail, building drilldowns, a detail panel, working statuses and three simulated incoming-email scenarios. It has no mailbox connection; demo replies preserve opening dates and explicit resolution history remains available.
+
 - Documented the newsletter as the first deliverable of OC Corporate Manager Dashboard. Added a fictional screenshot, demo instructions and GitHub Actions checks for the dashboard tests and generated previews. Generalised local prototype references and mailbox identifiers in the documentation.
 
 - Added Issue filters for maintenance, proposals, general enquiries, OC certificate reviews, AGM document-pack reviews, invoices pending payment and AGM meetings, with Other as fallback. Multi-category matching works with existing search/building/age filters in open correspondence, all messages and peer mail. Categorised the saved backlog without changing lifecycle dates, status or counts; added generated-script interaction and persistence checks.

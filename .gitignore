@@ -13,9 +13,13 @@
 *.msg
 *.pst
 *.ost
-/emma-newsletter.html
+/local-newsletter-preview.html
 
 # Temporary files and local tooling
+/services/issue-comments-deploy.tar.gz
+/services/issue-comments-hosting.json
+# The comment service has its own Sites-managed source repository.
+/services/issue-comments/
 /tools/
 /tmp/
 *.tmp

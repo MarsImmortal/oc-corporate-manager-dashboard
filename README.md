@@ -24,6 +24,8 @@ node --test templates/dashboard/open-backlog.test.mjs templates/dashboard/issue-
 - **Issue filters** work across Open correspondence, All messages and Peer OC managers. A record can match more than one issue.
 - **Peer OC managers** lists qualifying received correspondence from the reporting period. These messages are already included in Messages scanned.
 - **Source details** records coverage and inference limits. Real snapshots link directly to supporting Outlook messages when links are available.
+- **Related-email review** checks accessible history before daily/weekly issue-status decisions, using the existing Outlook connector. Incomplete review remains uncertain and cannot support closure. See [the review workflow](docs/related-mail-review.md).
+- **Online newsletter** provides one stable daily link, a weekly switch and embedded shared comments. Reviewed editions are published to runtime storage without committing real mailbox data or rebuilding the site. See [online publishing](docs/online-newsletter.md).
 
 The project uses JavaScript ES modules and Node.js for rendering and backlog updates, with HTML, CSS and browser JavaScript for dashboard interactions. See the [renderer](templates/dashboard/render-newsletter.mjs), [design stylesheet](templates/dashboard/newsletter-design.css) and [original visual reference](templates/dashboard/projectDashboard.html).
 
