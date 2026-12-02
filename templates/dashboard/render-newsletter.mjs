@@ -1,5 +1,10 @@
 import fs from 'node:fs/promises';
 import {ISSUE_TYPES,issueTypesFor,issueLabelsFor,matchesMailFilters} from './issue-types.mjs';
+import {groupOpenByBuilding} from './building-summary.mjs';
+import {commentUrl} from './newsletter-comments.mjs';
+
+let savedComments=null;
+try{savedComments=JSON.parse(await fs.readFile(new URL('./comments-config.json',import.meta.url),'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
 
 // Retain the supplied reference and apply the newsletter design layer.
 const reference = await fs.readFile(new URL('./projectDashboard.html', import.meta.url), 'utf8');
@@ -9,6 +14,13 @@ const design = await fs.readFile(new URL('./newsletter-design.css', import.meta.
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = new Intl.DateTimeFormat('en-AU', {day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Australia/Sydney'});
 const time = value => fmt.format(new Date(value));
+// Authored summaries are preferred; legacy snapshots get a compact preview.
+const brief = value => {
+  const text = String(value || '').replace(/\s+/g,' ').trim();
+  const sentence = text.match(/^.*?[.!?](?=\s|$)/)?.[0] || text;
+  const words = sentence.split(' ');
+  return words.length > 18 ? words.slice(0,18).join(' ').replace(/[,;:]$/,'')+'…' : sentence;
+};
 
 const filterValues = values => [...new Set(values.map(value => String(value ?? '')).filter(Boolean))]
   .sort((a, b) => a.localeCompare(b, 'en-AU'))
@@ -76,8 +88,47 @@ function initMailFilters(root) {
   }
 }
 
+function initCommentLinks(root){
+  if(root.__commentLinksBound)return;root.__commentLinksBound=true;
+  let dialog,frame,heading,signIn,reload,activeLink;
+  root.addEventListener?.('click',event=>{
+    const link=event.target.closest?.('a.comment-link');
+    if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    if(!dialog){
+      dialog=document.createElement('dialog');dialog.className='issue-comment-dialog';
+      dialog.setAttribute('aria-label','Issue comments');
+      const header=document.createElement('header');
+      heading=document.createElement('h2');
+      const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='Close';
+      close.addEventListener('click',()=>dialog.close());
+      frame=document.createElement('iframe');frame.title='Saved comments for this issue';frame.referrerPolicy='no-referrer';
+      const auth=document.createElement('div');auth.className='comment-sign-in';
+      const note=document.createElement('p');note.textContent='Sign in once, then reload your comments. The newsletter stays open.';
+      signIn=document.createElement('a');signIn.textContent='Sign in to shared comments';signIn.target='_blank';signIn.rel='noopener noreferrer';
+      reload=document.createElement('button');reload.type='button';reload.className='btn';reload.textContent='Reload comments';reload.addEventListener('click',()=>{const url=new URL(frame.src);url.searchParams.set('reload',String(Date.now()));frame.src=url.href;});
+      auth.append(note,signIn,reload);
+      window.addEventListener('message',message=>{if(message.source===frame.contentWindow&&message.origin===new URL(frame.src).origin&&message.data?.type==='newsletter-comments-ready'){auth.hidden=true;frame.classList.remove('is-loading');frame.removeAttribute('aria-hidden');}});
+      header.append(heading,close);dialog.append(header,auth,frame);document.body.append(dialog);
+      dialog.addEventListener('close',()=>activeLink?.focus());
+    }
+    heading.textContent=link.getAttribute('aria-label')||'Issue comments';
+    activeLink=link;
+    const room=new URL(link.href);room.searchParams.set('embed','1');
+    signIn.href=room.origin+'/connected';
+    const previous=frame.getAttribute('src')?new URL(frame.src):null;
+    if(!previous||previous.origin!==room.origin||previous.pathname!==room.pathname){
+      signIn.parentElement.hidden=false;
+      frame.classList.add('is-loading');frame.setAttribute('aria-hidden','true');
+      frame.src=room.href;
+    }
+    dialog.showModal();
+  });
+}
+
 function initNewsletter(root) {
   initMailFilters(root);
+  initCommentLinks(root);
   const dialog = root.querySelector('#metric-dialog');
   if (typeof dialog?.showModal !== 'function') return;
 
@@ -122,16 +173,35 @@ export function renderNewsletter(data) {
   return renderNewsletterDocument(data, `<script>${newsletterScript}\ndocument.addEventListener('DOMContentLoaded', () => initNewsletter(document));</script>`);
 }
 
-const newsletterScript = `${matchesMailFilters.toString()}\n${initMailFilters.toString()}\n${initNewsletter.toString()}`;
+const newsletterScript = `${matchesMailFilters.toString()}\n${initMailFilters.toString()}\n${initCommentLinks.toString()}\n${initNewsletter.toString()}`;
 
 function renderNewsletterDocument(data, script = '') {
   const {manager,cutoff,coverage,open=[],events=[],register=[],extraSignals=[],updates=[]} = data;
   const cadence = data.cadence === 'weekly' ? 'Weekly' : 'Daily';
-  const source = (value, label='View email ↗') => {
+  const comments=data.comments===false?null:(data.comments||savedComments);
+  const mailbox=data.backlog?.mailbox||comments?.mailbox;
+  const sourceMeta=new Map();
+  for(const item of [...register,...(data.contextRegister||[]),...events,...updates]){
+    if(!item.webLink)continue;
+    const previous=sourceMeta.get(item.webLink)||{};
+    sourceMeta.set(item.webLink,{...previous,...item,id:item.id||previous.id,subject:item.subject||previous.subject,matterId:item.matterId||previous.matterId});
+  }
+  const issueLinks=new Map();
+  for(const item of open)for(const link of [item.webLink,item.openingEvidence?.webLink]){
+    if(!link)continue;if(!issueLinks.has(link))issueLinks.set(link,new Set());issueLinks.get(link).add(item.issueId||item.id||item.ref);
+  }
+  const source = (value, label='View email ↗',item) => {
     if (!value) return '<span class="muted">Source unavailable</span>';
     const url = new URL(value);
     if (url.protocol !== 'https:' || !['outlook.office.com','outlook.office365.com','outlook.live.com'].includes(url.hostname) || url.username || url.password || url.port) throw new Error('Expected an Outlook HTTPS source URL');
-    return `<a class="source" href="${esc(value)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    const email=`<a class="source" href="${esc(value)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    if(!comments?.baseUrl||!mailbox)return email;
+    const meta=sourceMeta.get(value),linked=issueLinks.get(value);
+    const issue=item?.issueId||item?.matterId||(item?.openedAt?(item.id||item.ref):undefined)||meta?.matterId||(linked?.size===1?[...linked][0]:undefined);
+    const entity=issue?'issue:'+issue:'message:'+(meta?.id||value);
+    const title=item?.title||meta?.subject||meta?.title||'Issue comments';
+    const href=commentUrl(comments.baseUrl,mailbox,entity,title);
+    return `<span class="source-actions">${email}<a class="comment-link" href="${esc(href)}" target="newsletter-issue-comments" rel="noopener noreferrer" aria-label="${esc('Comments: '+title)}" title="Open saved comments"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h7"/></svg></a></span>`;
   };
   const age = value => {
     const hours = (Date.parse(cutoff)-Date.parse(value))/36e5;
@@ -146,11 +216,10 @@ function renderNewsletterDocument(data, script = '') {
   const tableRow = (item, index) => {
     const a = age(item.openedAt);
     const ageLabel = a.band >= 0 && item.openedAtBasis === 'earliest-observed' ? '≥'+a.label : a.label;
-    return `<tr data-mail-row data-issue-types="${esc(issueTypesFor(item).join(' '))}" data-building="${esc(item.property)}" data-age-band="${a.band}"${index >= 5 ? ' hidden' : ''}><td data-mail-search><strong>${esc(item.property)}</strong></td><td data-mail-search>${esc(item.title)}<small class="issue-label">${esc(issueLabelsFor(item))}</small><span hidden>${esc(item.ref)}</span></td><td data-mail-search><time datetime="${esc(item.latest)}">${esc(time(item.latest))} AEDT</time><small>${esc(item.sender)}</small></td><td class="n ${a.band===3?'r':a.band===2?'o':''}"><span class="age-badge age-${a.band}"${item.openedAtBasis === 'earliest-observed' ? ' title="At least this long; original request may predate the available evidence"' : ''}>${esc(ageLabel)}</span></td><td>${source(item.webLink)}</td></tr>`;
+    return `<tr data-mail-row data-issue-types="${esc(issueTypesFor(item).join(' '))}" data-building="${esc(item.property)}" data-age-band="${a.band}"${index >= 5 ? ' hidden' : ''}><td data-mail-search><strong>${esc(item.property)}</strong></td><td data-mail-search>${esc(item.title)}<small class="issue-label">${esc(issueLabelsFor(item))}</small><span hidden>${esc(item.ref)}</span></td><td data-mail-search><time datetime="${esc(item.latest)}">${esc(time(item.latest))} AEDT</time><small>${esc(item.sender)}</small></td><td class="n ${a.band===3?'r':a.band===2?'o':''}"><span class="age-badge age-${a.band}"${item.openedAtBasis === 'earliest-observed' ? ' title="At least this long; original request may predate the available evidence"' : ''}>${esc(ageLabel)}</span></td><td>${source(item.webLink,'View email ↗',item)}</td></tr>`;
   };
   const openFilters = open.length ? mailFilters('Filter open correspondence', 'Subject, sender, building or reference', [
     ['issueTypes', 'Issue', 'All issues', ISSUE_TYPES],
-    ['building', 'Building', 'All buildings', filterValues(open.map(item => item.property))],
     ['ageBand', 'Open for', 'All durations', [...bands.map((label, index) => [index, label]), ...(open.some(item => age(item.openedAt).band === -1) ? [[-1, 'Unknown']] : [])]],
   ]) : '';
   const registerFilters = register.length ? mailFilters('Filter source messages', 'Subject, sender or reference', [
@@ -164,21 +233,29 @@ function renderNewsletterDocument(data, script = '') {
   const peerFilters = peerMessages.length ? mailFilters('Filter peer OC managers', 'Subject or sender', [
     ['issueTypes','Issue','All issues',ISSUE_TYPES],
   ]) : '';
-  const peerTable = (items, filterable = true) => `<div class="wrap" role="region" aria-label="Emails from peer OC managers" tabindex="0"><table><thead><tr><th scope="col">From</th><th scope="col">Email</th><th scope="col">Received</th><th scope="col">Source</th></tr></thead><tbody>${items.map((item,index) => `<tr${filterable ? ' data-mail-row data-peer-message="'+esc(item.ref)+'" data-issue-types="'+esc(issueTypesFor(item).join(' '))+'"'+(index>=5?' hidden':'') : ''}><td data-mail-search>${esc(item.sender)}</td><td data-mail-search>${esc(item.subject)}<small class="issue-label">${esc(issueLabelsFor(item))}</small></td><td>${esc(time(item.date))} AEDT</td><td>${source(item.webLink)}</td></tr>`).join('')}${filterable?`<tr data-mail-empty${items.length?' hidden':''}><td colspan="4">No emails match your filters.</td></tr>`:''}</tbody></table></div>`;
+  const peerTable = (items, filterable = true) => `<div class="wrap" role="region" aria-label="Emails from peer OC managers" tabindex="0"><table><thead><tr><th scope="col">From</th><th scope="col">Email</th><th scope="col">Received</th><th scope="col">Source</th></tr></thead><tbody>${items.map((item,index) => `<tr${filterable ? ' data-mail-row data-peer-message="'+esc(item.ref)+'" data-issue-types="'+esc(issueTypesFor(item).join(' '))+'"'+(index>=5?' hidden':'') : ''}><td data-mail-search>${esc(item.sender)}</td><td data-mail-search>${esc(item.subject)}<small class="issue-label">${esc(issueLabelsFor(item))}</small></td><td>${esc(time(item.date))} AEDT</td><td>${source(item.webLink,'View email ↗',item)}</td></tr>`).join('')}${filterable?`<tr data-mail-empty${items.length?' hidden':''}><td colspan="4">No emails match your filters.</td></tr>`:''}</tbody></table></div>`;
   const peerSection = `<section class="peer-section" aria-labelledby="peer-title" data-mail-table data-preview-limit="5"><h2 id="peer-title">Peer OC managers <span class="section-count">${peerMessages.length}</span></h2>${peerMessages.length ? peerFilters+'<p class="section-meta" data-mail-count role="status">'+Math.min(5,peerMessages.length)+' of '+peerMessages.length+' shown</p>'+peerTable(peerMessages)+'<button type="button" class="btn show-all" data-show-all hidden>Show all</button>' : '<p class="section-meta">No emails from peer OC managers.</p>'}${peerMessages.length > 5 ? `<details class="peer-overflow" data-filter-fallback><summary>View ${peerMessages.length-5} more emails</summary>${peerTable(peerMessages.slice(5),false)}</details>` : ''}</section>`;
   const shownEvents=events.slice(0,data.maxEvents ?? events.length);
+  const buildings = groupOpenByBuilding(open);
+  const buildingCard = building => `<details class="building-card"><summary><span>${esc(building.name)}</span><span class="building-count">${building.issues.length} open ${building.issues.length === 1 ? 'issue' : 'issues'}</span></summary><div class="building-issues">${building.issues.map(issue => {
+    const items = [...issue.items].sort((a,b)=>Date.parse(b.latest)-Date.parse(a.latest));
+    const latest = items[0];
+    const opening = [...items].filter(item=>Number.isFinite(Date.parse(item.openedAt))).sort((a,b)=>Date.parse(a.openedAt)-Date.parse(b.openedAt))[0];
+    const duration = age(opening?.openedAt);
+    return `<article class="building-issue"><h3>${esc(latest.title)}</h3><p><span class="age-badge age-${duration.band}">Open for ${opening?.openedAtBasis === 'earliest-observed' && duration.band >= 0 ? '≥' : ''}${esc(duration.label)}</span> <span>Latest email · ${esc(time(latest.latest))} AEDT</span></p>${items.map(item=>source(item.webLink,items.length > 1 ? esc(item.ref)+' ↗' : 'View email ↗',item)).join(' · ')}</article>`;
+  }).join('')}</div></details>`;
+  const buildingSection = `<section class="buildings-section" aria-labelledby="buildings-title"><h2 id="buildings-title">Buildings</h2>${buildings.length ? `<div class="building-list">${buildings.slice(0,5).map(buildingCard).join('')}</div>${buildings.length > 5 ? `<details class="building-overflow"><summary>View ${buildings.length-5} more buildings / groups</summary><div class="building-list">${buildings.slice(5).map(buildingCard).join('')}</div></details>` : ''}` : '<p class="section-meta">No open issues in this snapshot.</p>'}</section>`;
   const shownSignals=signals.slice(0,data.maxSignals ?? signals.length);
-  const eventCard=e=>`<article class="card"><h3>${esc(e.dateLabel || [e.day,e.date,e.month || 'NOV'].join(' '))} · ${esc(e.title)}</h3><p>${esc(e.detail)}</p>${source(e.webLink)}</article>`;
-  const signalCard=s=>`<article class="card"><h3>${esc(s.property)} · ${esc(s.title)}</h3><p>${esc(s.signal)}</p><time datetime="${esc(s.latest)}">${esc(time(s.latest))} AEDT</time> · ${source(s.webLink)}</article>`;
+  const eventCard=(e,full=false)=>`<article class="card"><h3>${esc(e.dateLabel || [e.day,e.date,e.month || 'NOV'].join(' '))} · ${esc(e.title)}</h3><p>${esc(full ? e.detail : brief(e.summary || e.detail))}</p>${source(e.webLink)}</article>`;
+  const signalCard=(s,full=false)=>`<article class="card"><h3>${esc(s.property)} · ${esc(s.title)}</h3><p>${esc(full ? s.signal : brief(s.attentionSummary || s.summary || s.signal))}</p><time datetime="${esc(s.latest)}">${esc(time(s.latest))} AEDT</time> · ${source(s.webLink,'View email ↗',s)}</article>`;
   return `<!DOCTYPE html>
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${esc(manager)} · ${cadence} newsletter</title>${font}${script}<style>${css}\n${extra}\n${design}\n@media print{.context,.note.block{font-size:10px}.source,.card .source{font-size:10px}.cols{grid-template-columns:1.5fr 1fr}.stack .card{padding:7px 9px}.card p{font-size:10px}.card h3{font-size:11px}th,td{font-size:11px;padding:5px 7px}h2{font-size:13px}}</style></head><body><main>
 <div class="bar"><div><p class="eyebrow">ADVANCE STRATA · ${cadence.toUpperCase()} NEWSLETTER${data.fictional?' · FICTIONAL SAMPLE':''}</p><h1>${esc(manager)}’s ${cadence.toLowerCase()} brief</h1><p class="sub">${esc(data.periodLabel || time(cutoff)+' AEDT')}</p></div></div>
 <div class="tiles">${metricTile(open.length, 'Selected open threads', 'open-title', '[data-preview-limit]', '', 'Email-inferred source items; conversation grouping is unavailable')}${metricTile(register.length, data.messageLabel || 'Messages scanned', 'source-register', '#source-register')}${metricTile(events.length, 'Upcoming dated events', 'events-title', '#all-events', 'events-section')}${metricTile(signals.length, 'Items with attention signals', 'signals-title', '#all-signals', 'signals-section')}</div>
 <section aria-labelledby="age-title"><h2 id="age-title">Time open</h2><div class="ageing" aria-label="Open duration of carried outstanding matters">${counts.map((count,i)=>count?`<div style="flex:${count};background:${colours[i]}">${count}</div>`:'').join('')||'<span class="empty">No open items in this snapshot.</span>'}</div><div class="legend">${bands.map((label,i)=>`<span><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="${colours[i]}"/></svg> ${label} · ${counts[i]}</span>`).join('')}</div></section>
-<div class="cols"><div><section aria-labelledby="open-title" data-mail-table data-preview-limit="5"><h2 id="open-title">Open correspondence</h2>${openFilters}<p class="section-meta" data-mail-count role="status">${Math.min(5,open.length)} of ${open.length} shown</p><div class="wrap" role="region" aria-label="Open correspondence" tabindex="0"><table><thead><tr><th scope="col">Building</th><th scope="col">Subject</th><th scope="col">Latest email</th><th scope="col">Open for</th><th scope="col">Source</th></tr></thead><tbody>${sorted.map(tableRow).join('')}<tr data-mail-empty${open.length ? ' hidden' : ''}><td colspan="5">${open.length ? 'No emails match your filters.' : 'No selected open items.'}</td></tr></tbody></table></div></section>${updates.length ? `<section class="progress-section"><h2>${cadence === 'Weekly' ? 'This week’s updates' : 'Latest updates'}</h2><div class="card">${updates.map(u=>`<p>${esc(u.text)} · ${source(u.webLink)}</p>`).join('')}</div></section>` : ''}</div>
-<div><section class="events-section" aria-labelledby="events-title"><h2 id="events-title">Upcoming events &amp; meetings</h2><p class="section-meta">Next 30 days · ${shownEvents.length} of ${events.length}${events.length>shownEvents.length ? ' · <a href="#all-events">Full list ↓</a>' : ''}</p><div class="stack">${shownEvents.map(eventCard).join('')||'<div class="card empty">No upcoming events.</div>'}</div></section><section class="signals-section" aria-labelledby="signals-title"><h2 id="signals-title">Needs attention</h2><p class="section-meta">${shownSignals.length} of ${signals.length} shown${signals.length>shownSignals.length ? ' · <a href="#all-signals">Full list ↓</a>' : ''}</p><div class="stack">${shownSignals.map(signalCard).join('')||'<div class="card empty">No attention items.</div>'}</div></section></div></div>
-${peerSection}
-<div class="detail-register"><details id="source-details"><summary>Source details</summary><p class="note block">${esc(coverage)}</p><p class="note block">${esc(data.limits)}</p><p class="note block">As at ${esc(time(cutoff))} AEDT. Fixed snapshot; no automatic refresh. Open status is inferred from email. Open duration is measured from the earliest evidenced outstanding request and does not reset on a reply. ≥ marks a minimum age where the original opening date is unknown. Latest email is shown separately. Age colours show open duration, not severity. Physical completion and payment receipt are unverified. Email links open the supporting message directly in Outlook.</p></details>${events.length>shownEvents.length ? `<details id="all-events"><summary>All events · ${events.length}</summary><div class="stack">${events.map(eventCard).join('')}</div></details>` : ''}${signals.length>shownSignals.length ? `<details id="all-signals"><summary>All attention items · ${signals.length}</summary><div class="stack">${signals.map(signalCard).join('')}</div></details>` : ''}<details id="full-open"><summary>All open items · ${open.length}</summary>${sorted.map(item=>`<article class="register-item"><h3>${esc(item.ref)} · ${esc(item.property)} · ${esc(item.title)}</h3><p>${esc(item.note)}</p><p>Open for ${item.openedAtBasis === 'earliest-observed' && age(item.openedAt).band >= 0 ? '≥' : ''}${esc(age(item.openedAt).label)}${item.openedAt ? ' · Since '+esc(time(item.openedAt))+' AEDT' : ''}${item.openingEvidence?.webLink ? ' · '+source(item.openingEvidence.webLink,'Opening email ↗') : ''}</p><p>Latest email: ${esc(time(item.latest))} AEDT · ${esc(item.sender)} · ${source(item.webLink)}</p></article>`).join('')}</details><details id="source-register" data-mail-table><summary>All messages · ${register.length}</summary>${registerFilters}${register.length ? `<p class="section-meta" data-mail-count role="status">${register.length} of ${register.length} source messages</p>` : ''}<div class="wrap"><table><thead><tr><th scope="col">Reference / folder</th><th scope="col">Email</th><th scope="col">Review note</th><th scope="col">Source</th></tr></thead><tbody>${register.map(m=>`<tr data-mail-row data-issue-types="${esc(issueTypesFor(m).join(' '))}" data-folder="${esc(m.folder)}"><td data-mail-search>${esc(m.ref)} · ${esc(m.folder)}<small>${esc(time(m.date))} AEDT</small></td><td data-mail-search>${esc(m.subject)}<small>${esc(m.sender)}</small><small class="issue-label">${esc(issueLabelsFor(m))}</small></td><td>${esc(m.note)}</td><td>${source(m.webLink)}</td></tr>`).join('')}<tr data-mail-empty${register.length ? ' hidden' : ''}><td colspan="4">${register.length ? 'No emails match your filters.' : 'No source messages in this snapshot.'}</td></tr></tbody></table></div></details></div>
+<div class="cols"><div><section aria-labelledby="open-title" data-mail-table data-preview-limit="5"><h2 id="open-title">Open correspondence</h2>${openFilters}<p class="section-meta" data-mail-count role="status">${Math.min(5,open.length)} of ${open.length} shown</p><div class="wrap" role="region" aria-label="Open correspondence" tabindex="0"><table><thead><tr><th scope="col">Building</th><th scope="col">Subject</th><th scope="col">Latest email</th><th scope="col">Open for</th><th scope="col">Source</th></tr></thead><tbody>${sorted.map(tableRow).join('')}<tr data-mail-empty${open.length ? ' hidden' : ''}><td colspan="5">${open.length ? 'No emails match your filters.' : 'No selected open items.'}</td></tr></tbody></table></div></section>${updates.length ? `<section class="progress-section"><h2>${cadence === 'Weekly' ? 'This week’s updates' : 'Latest updates'}</h2><div class="card">${updates.map(u=>`<p>${esc(brief(u.summary || u.text))} · ${source(u.webLink)}</p>`).join('')}</div></section>` : ''}${buildingSection}${peerSection}</div>
+<div><section class="events-section" aria-labelledby="events-title"><h2 id="events-title">Upcoming events &amp; meetings</h2><p class="section-meta">Next 30 days · ${shownEvents.length} of ${events.length}${events.length>shownEvents.length ? ' · <a href="#all-events">Full list ↓</a>' : ''}</p><div class="stack">${shownEvents.map(e=>eventCard(e)).join('')||'<div class="card empty">No upcoming events.</div>'}</div></section><section class="signals-section" aria-labelledby="signals-title"><h2 id="signals-title">Needs attention</h2><p class="section-meta">${shownSignals.length} of ${signals.length} shown${signals.length>shownSignals.length ? ' · <a href="#all-signals">Full list ↓</a>' : ''}</p><div class="stack">${shownSignals.map(s=>signalCard(s)).join('')||'<div class="card empty">No attention items.</div>'}</div></section></div></div>
+<div class="detail-register"><details id="source-details"><summary>Source details</summary><p class="note block">${esc(coverage)}</p><p class="note block">${esc(data.limits)}</p>${data.dispositions?.length ? `<details id="dismissed-issues"><summary>Dismissed issues · ${data.dispositions.length}</summary><p class="note block">Removed from open-work counts by the deleted-source dismissal policy. This is not confirmation of completed work. Workflow dispositions applied at ${esc(time(data.dispositionCutoff||cutoff))} AEDT; email reporting coverage remains unchanged.</p>${data.dispositions.map(d=>`<article class="register-item"><h3>${esc(d.id)} · ${esc(d.property)} · ${esc(d.title)}</h3><p>${esc(d.reason)}</p><p>${esc(time(d.at))} AEDT · ${esc(d.basis)}</p></article>`).join('')}</details>` : ''}${data.contextRegister?.length ? `<details id="context-register"><summary>Related context sources · ${data.contextRegister.length}</summary>${data.contextRegister.map(m=>`<article class="register-item"><h3>${esc(m.subject)}</h3><p>${esc(time(m.date))} AEDT · ${esc(m.sender)} · ${source(m.webLink)}</p></article>`).join('')}</details>` : ''}<p class="note block">As at ${esc(time(cutoff))} AEDT. Fixed snapshot; no automatic refresh. Open status is inferred from reviewed email; deleted-source dismissals are separate workflow decisions. Open duration is measured from the earliest evidenced outstanding request and does not reset on a reply. ≥ marks a minimum age where the original opening date is unknown. Latest email is shown separately. Age colours show open duration, not severity. Physical completion and payment receipt are unverified. Email links open the supporting message directly in Outlook.</p></details>${updates.length ? `<details id="all-updates"><summary>All updates · ${updates.length}</summary>${updates.map(u=>`<article class="register-item"><p>${esc(u.text)}</p>${source(u.webLink)}</article>`).join('')}</details>` : ''}${events.length ? `<details id="all-events"><summary>All events · ${events.length}</summary><div class="stack">${events.map(e=>eventCard(e,true)).join('')}</div></details>` : ''}${signals.length ? `<details id="all-signals"><summary>All attention items · ${signals.length}</summary><div class="stack">${signals.map(s=>signalCard(s,true)).join('')}</div></details>` : ''}<details id="full-open"><summary>All open items · ${open.length}</summary>${sorted.map(item=>`<article class="register-item"><h3>${esc(item.ref)} · ${esc(item.property)} · ${esc(item.title)}</h3><p>${esc(item.note)}</p>${item.contextReview?.assessment === 'uncertain' ? `<p class="note block">Related-email review incomplete: ${esc(item.contextReview.reason)} ${esc(item.contextReview.limits.join(' '))}</p>` : ''}<p>Open for ${item.openedAtBasis === 'earliest-observed' && age(item.openedAt).band >= 0 ? '≥' : ''}${esc(age(item.openedAt).label)}${item.openedAt ? ' · Since '+esc(time(item.openedAt))+' AEDT' : ''}${item.openingEvidence?.webLink ? ' · '+source(item.openingEvidence.webLink,'Opening email ↗',item) : ''}</p><p>Latest email: ${esc(time(item.latest))} AEDT · ${esc(item.sender)} · ${source(item.webLink,'View email ↗',item)}</p></article>`).join('')}</details><details id="source-register" data-mail-table><summary>All messages · ${register.length}</summary>${registerFilters}${register.length ? `<p class="section-meta" data-mail-count role="status">${register.length} of ${register.length} source messages</p>` : ''}<div class="wrap"><table><thead><tr><th scope="col">Reference / folder</th><th scope="col">Email</th><th scope="col">Review note</th><th scope="col">Source</th></tr></thead><tbody>${register.map(m=>`<tr data-mail-row data-issue-types="${esc(issueTypesFor(m).join(' '))}" data-folder="${esc(m.folder)}"><td data-mail-search>${esc(m.ref)} · ${esc(m.folder)}<small>${esc(time(m.date))} AEDT</small></td><td data-mail-search>${esc(m.subject)}<small>${esc(m.sender)}</small><small class="issue-label">${esc(issueLabelsFor(m))}</small></td><td>${esc(m.note)}</td><td>${source(m.webLink)}</td></tr>`).join('')}<tr data-mail-empty${register.length ? ' hidden' : ''}><td colspan="4">${register.length ? 'No emails match your filters.' : 'No source messages in this snapshot.'}</td></tr></tbody></table></div></details></div>
 <dialog id="metric-dialog" class="metric-dialog" aria-labelledby="metric-dialog-title"><header class="metric-dialog-header"><h2 id="metric-dialog-title"></h2><form method="dialog"><button class="btn" autofocus>Close</button></form></header><div class="metric-dialog-content"></div></dialog></main></body></html>`;
 }
 

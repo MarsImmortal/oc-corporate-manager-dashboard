@@ -2,6 +2,8 @@
 
 Daily and weekly editions share one mailbox ledger outside the repository. The reporting window limits new source collection, not the lifetime of outstanding work. Keep real evidence, state and review JSON files only in the authorized artifact directory.
 
+Both scheduled cadences must also follow [Related email review](related-mail-review.md), using the existing Outlook connection to search related history, fetch full available bodies, and record `contextPolicy: "related-mail-v1"` assessments before lifecycle decisions. Incomplete history stays uncertain and cannot justify closure.
+
 1. Read the ledger and its `reviewedThrough` timestamp before collection. Fully paginate received and sent messages since that review, plus any extra context needed to associate evidence with an existing matter. Independently collect the daily/weekly reporting inventory for the Messages scanned metric. Exclude newsletter deliveries.
 2. Use the actual conversation ID when available, together with the underlying outstanding matter. A conversation can contain multiple matters. Otherwise reuse an existing stable matter ID only after explicitly reviewing the source context. Never join by subject, property, sender or similarity alone. Retain actual message IDs and exact returned Outlook links.
 3. Write reviewed `changes` using `open`, `update`, `resolve` or `reopen`. Every change needs a stable `id`, unique `changeId` and `evidence` containing an actual source `id`, `at`, `webLink` and `sender`. New matters need `property`, `title` and a factual `note`. Set `openedAtBasis` to `earliest-observed` unless the true opening is evidenced. If supplying an opening date earlier than this update, also supply its `openingEvidence`; its timestamp must equal `openedAt`.

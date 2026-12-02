@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: '24'
       - name: Run backlog and issue filter tests
-        run: node --test templates/dashboard/open-backlog.test.mjs templates/dashboard/issue-types.test.mjs
+        run: node --test templates/dashboard/open-backlog.test.mjs templates/dashboard/issue-types.test.mjs templates/dashboard/building-summary.test.mjs templates/dashboard/related-review.test.mjs templates/dashboard/newsletter-comments.test.mjs
       - name: Verify fictional previews are up to date
         run: |
           node templates/dashboard/render-sample.mjs
