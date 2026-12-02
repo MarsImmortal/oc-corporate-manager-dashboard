@@ -1,0 +1,21 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {reconcileBacklog,backlogAt} from './open-backlog.mjs';
+import {applySourceDispositions} from './source-dismissals.mjs';
+import {applyNewsletterDispositions} from './cloud-client.mjs';
+const mailbox='fictional@example.test',opened='2026-11-01T00:00:00Z',at='2026-12-02T00:00:00Z';
+const source={id:'message-a',at:opened,webLink:'https://outlook.office.com/mail/id/message-a',sender:'Fictional sender'};
+const initial=()=>reconcileBacklog(undefined,{mailbox,cutoff:opened,changes:[{id:'M1',changeId:'open',action:'open',property:'Sample Court',title:'Roof question',issueTypes:['maintenance'],evidence:source}]});
+const decision=()=>({matterId:'M1',decisionId:'dismiss-1',action:'dismiss',at,reason:'User explicitly confirmed deletion of this exact source.',basis:'explicit-user-confirmation',sourceMatch:{sourceId:source.id,sourceLink:source.webLink}});
+test('dismissal preserves lifecycle/history and does not advance mailbox coverage',()=>{const before=initial(),after=applySourceDispositions(before,{mailbox,checkedAt:at,decisions:[decision()]});assert.deepEqual(after.matters[0].history,before.matters[0].history);assert.equal(after.reviewedThrough,opened);const view=backlogAt(after,opened,{dispositionCutoff:at});assert.equal(view.open.length,0);assert.equal(view.dismissed.length,1);assert.equal(view.resolved.length,0);assert.equal(view.dismissed[0].openedAt,opened);assert.equal(view.dismissed[0].latest,opened);assert.equal(backlogAt(after,opened).open.length,1);assert.deepEqual(applySourceDispositions(after,{mailbox,checkedAt:at,decisions:[decision()]}),after);});
+test('broken source links and subject matches cannot automatically dismiss',()=>{const d=decision();d.basis='verified-deleted-message';assert.throws(()=>applySourceDispositions(initial(),{mailbox,checkedAt:at,decisions:[d]}),/Deleted Items/);d.sourceMatch.deletedMessage={id:'deleted-b',webLink:source.webLink,folderId:'deleted',folderPath:'Deleted Items'};d.sourceMatch.method='subject-date';assert.throws(()=>applySourceDispositions(initial(),{mailbox,checkedAt:at,decisions:[d]}),/similarity/);});
+test('a genuinely later related email can reactivate the same issue without resetting age',()=>{const after=applySourceDispositions(initial(),{mailbox,checkedAt:at,decisions:[decision()]});delete after.reviewRequirements;const later='2026-12-03T00:00:00Z';const next=reconcileBacklog(after,{mailbox,cutoff:later,changes:[{id:'M1',changeId:'later',action:'update',evidence:{...source,id:'new-message',at:later},issueTypes:['maintenance']}]});const view=backlogAt(next,later);assert.equal(view.open.length,1);assert.equal(view.open[0].openedAt,opened);assert.equal(view.open[0].latest,later);assert.equal(next.matters[0].dispositionHistory.length,1);});
+
+test('daily and weekly publication remove dismissed issues and linked signals, preserving scanned sources',()=>{
+  const state=applySourceDispositions(initial(),{mailbox,checkedAt:at,decisions:[decision()]});
+  for(const cadence of ['daily','weekly']){const data={cadence,cutoff:opened,dispositionCutoff:at,open:[{id:'stale-copy'}],register:[source],events:[{id:'separate-event'}],extraSignals:[{webLink:source.webLink},{id:'unrelated'}]};const applied=applyNewsletterDispositions(data,state);assert.equal(applied.open.length,0);assert.equal(applied.dispositions.length,1);assert.equal(applied.register.length,1);assert.deepEqual(applied.events,data.events);assert.deepEqual(applied.extraSignals,[{id:'unrelated'}]);}
+});
+
+test('a copied deleted message cannot hide a still-available original',()=>{
+  const d=decision();d.basis='verified-deleted-message';d.sourceMatch={...d.sourceMatch,method:'complete-body-fingerprint',bodySha256:'a'.repeat(64),metadataVerified:true,originalFetchStatus:200,deletedMessage:{id:'deleted-copy',webLink:source.webLink,folderId:'deleted',folderPath:'Deleted Items',bodySha256:'a'.repeat(64)}};
+  assert.throws(()=>applySourceDispositions(initial(),{mailbox,checkedAt:at,decisions:[d]}),/missing original/);d.sourceMatch.originalFetchStatus=404;assert.equal(backlogAt(applySourceDispositions(initial(),{mailbox,checkedAt:at,decisions:[d]}),opened,{dispositionCutoff:at}).dismissed.length,1);
+});
