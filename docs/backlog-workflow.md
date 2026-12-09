@@ -1,18 +1,23 @@
-# Persistent open matters
+# Backlog workflow
 
-Daily and weekly editions share one mailbox ledger outside the repository. The reporting window limits new source collection, not the lifetime of outstanding work. Keep real evidence, state and review JSON files only in the authorized artifact directory.
+Daily and weekly editions share one versioned ledger per mailbox. The [hosted ledger](cloud-workflow.md) is authoritative. The reporting window controls message counts. Unresolved matters carry forward on quiet days.
 
-Both scheduled cadences must also follow [Related email review](related-mail-review.md), using the existing Outlook connection to search related history, fetch full available bodies, and record `contextPolicy: "related-mail-v1"` assessments before lifecycle decisions. Incomplete history stays uncertain and cannot justify closure.
+| Action | Required behaviour |
+| --- | --- |
+| `open` | Create a stable matter ID with property, title, a factual note and opening evidence. Use `earliest-observed` unless the true opening is evidenced. An earlier `openedAt` requires matching `openingEvidence`. |
+| `update` | Record the latest actual source and current summary. Preserve opening date and history. Review context before matching across subjects or conversations. |
+| `resolve` | Supply `resolutionConfirmed: true`, a specific reason, exact resolution evidence and a complete current related-mail review. Close only the completed request. |
+| `reopen` | Start a new opening cycle and preserve resolution history. Reactivating a [dismissed source](source-dismissals.md) keeps the original opening instead. |
 
-1. Read the ledger and its `reviewedThrough` timestamp before collection. Fully paginate received and sent messages since that review, plus any extra context needed to associate evidence with an existing matter. Independently collect the daily/weekly reporting inventory for the Messages scanned metric. Exclude newsletter deliveries.
-2. Use the actual conversation ID when available, together with the underlying outstanding matter. A conversation can contain multiple matters. Otherwise reuse an existing stable matter ID only after explicitly reviewing the source context. Never join by subject, property, sender or similarity alone. Retain actual message IDs and exact returned Outlook links.
-3. Write reviewed `changes` using `open`, `update`, `resolve` or `reopen`. Every change needs a stable `id`, unique `changeId` and `evidence` containing an actual source `id`, `at`, `webLink` and `sender`. New matters need `property`, `title` and a factual `note`. Set `openedAtBasis` to `earliest-observed` unless the true opening is evidenced. If supplying an opening date earlier than this update, also supply its `openingEvidence`; its timestamp must equal `openedAt`.
-4. An `update` changes the latest source and current factual summary without changing `openedAt`. Omitted matters remain open indefinitely. A reply, thank-you, payment instruction, read receipt, age, silence or missing message is not resolution. A `resolve` requires `resolutionConfirmed: true`, a specific `reason` and source evidence that answers/completes that matter. Close only the completed request; related remaining tasks stay open. Keep ambiguous/truncated cases pending with uncertainty in their notes. A later `reopen` starts a new opening cycle and preserves the previous history.
-5. Apply the review with `updateBacklogFile` or run `node templates/dashboard/update-backlog.mjs STATE.json REVIEW.json NEWSLETTER.json OUTPUT.html`. Use absolute paths outside this repository for those files. `REVIEW.json` contains `mailbox`, `cutoff` and `changes`. The CLI merges the ledger into the newsletter before rendering and preserves reporting-period `register` counts. The input newsletter and review cutoffs must match. Writes use an exclusive lock and atomic replacement; concurrent daily/weekly runs must share the same state path and retry after a lock timeout rather than create a second ledger.
-6. `backlogAt(state, cutoff)` reconstructs the correct open list for that snapshot, excluding later resolutions/updates. Do not show a ledger at a cutoff beyond its reviewed coverage. Keep the current JSON alongside the HTML for audit/re-rendering. Record successful delivery separately; a failed email must not erase backlog changes or advance the last successful-delivery cutoff.
+Each change needs `id`, unique `changeId` and actual evidence with `id`, `at`, `webLink` and `sender`. An acknowledgement, payment instruction, missing email, archive move or silence is insufficient for closure. Leave incomplete reviews uncertain and keep carried open matters visible. See [related-mail review](related-mail-review.md).
 
-Show **Open for** from `openedAt`, and **Latest email** from the latest actual supporting correspondence. Reply recency never resets duration. Sort and colour by opening duration. `≥` denotes a minimum known duration because the request may predate available evidence; do not invent an exact date from phrases such as “eight months ago.” Missing opening evidence displays Unknown. Explain these limits only in collapsed Source details.
+`backlogAt(state, cutoff)` reconstructs the ledger view for a reviewed cutoff. **Open for**, sorting and age bands use the opening date. Show **≥** for minimum ages and **Unknown** when opening evidence is missing. **Latest email** shows the most recent actual correspondence. Keep older context out of Messages scanned and Peer OC managers. Disclose coverage and backfill limits in Source details.
 
-The four metrics remain in their approved order. Selected open threads counts current tracked outstanding matters, with the conversation-count limitation disclosed when IDs are unavailable. Messages scanned and Peer OC managers refer to the stated reporting-period inventory, excluding older backlog evidence. A quiet day can therefore show zero new messages and a nonzero open backlog.
+## Local tooling
 
-Verification: `node --test templates/dashboard/open-backlog.test.mjs` covers carry-over, reply timing, evidence-backed closure, reopening, historical views, identity isolation, retries and persistence. The retained initial backfill is limited to inspected saved selections; it is not a complete historic mailbox audit.
+```sh
+node templates/dashboard/update-backlog.mjs STATE.json REVIEW.json NEWSLETTER.json OUTPUT.html
+node --test templates/dashboard/open-backlog.test.mjs
+```
+
+Use authorised paths outside Git for real data. The review carries `mailbox`, `cutoff` and `changes`. Edition and review cutoffs must match. The updater locks and atomically replaces the local file. Retry lock conflicts against the same state path. Keep delivery receipts separate from review state.
