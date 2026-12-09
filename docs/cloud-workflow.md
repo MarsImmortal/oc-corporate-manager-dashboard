@@ -1,30 +1,38 @@
 # Cloud newsletter workflow
 
-Deletion/review repair approved 2 December 2026: follow `docs/source-dismissals.md` before rendering either cadence. The cloud ledger enables `matter-discovery-v1`; every non-dismissed active/changed matter requires an actual issue-specific search, with `kind:'related-matter'`, `matterIds:[id]` and a concrete evidence-based `basis`. Generic Inbox/Sent/Archive inventories cannot substitute for related review, even for uncertain assessments. Check tracked source deletion using full Deleted Items pagination and exact reviewed identities. Persist dismissals separately through `source-dispositions`, never as fake resolutions or a new mailbox coverage cutoff. Use the bundled `source-dismissals.mjs`, updated `backlogAt` and cloud client to exclude dismissed matters and recalculate all dependent counts. On the first repaired run review all remaining active issues, not just newly received messages. Runtime artifact names can be discovered with authenticated GET `?action=artifacts&runId=...`; follow its cursor when present. This repair does not change schedules, recipients, comment access or send deduplication.
+**Daily** starts at 8:00 am Australia/Sydney, including weekends and DST. Each manager's individual edition goes only to that manager. The combined edition goes to the two approved recipients. See [mailbox separation and delivery](multi-mailbox-newsletters.md). **Weekly** retains Tuesday at 9:00 am Sydney time for the primary manager only. Processing can finish after the trigger. Hosted delivery was verified for the primary manager on 30 November 2026 and both desktop schedules are paused. New mailbox delivery requires its own verification.
 
-The hosted Site supplies the approved source bundle and one authoritative runtime ledger. The Site MCP tool `start_newsletter_workflow` requires the verified Site owner. Verify the separate Outlook connection's profile against the approved production mailbox address and connection ID in the private hosted schedule configuration. Stop if the production connection is unavailable or fails verification. Reader and commenter permissions are separate from workflow access.
+## Run checklist
 
-Call the MCP tool and keep its short-lived session token only in memory. Use its `baseUrl` with `Authorization: Bearer <session.token>` for `/api/workflow`. Do not include tokens in prompts, files, shell arguments or output. A fresh cloud task must prove it can obtain this session and use the approved production Outlook connection. An unavailable connection is a concrete failure. Report the failure and preserve the cloud ledger and previous publication.
+1. **Authenticate.** Start `start_newsletter_workflow` as the verified Site owner. Independently verify the Outlook profile against the production mailbox and connection ID in private schedule settings. Keep the short-lived bearer token in memory. Stop if either access check fails.
+2. **Load inputs.** Download `bundle` into an isolated source directory, rejecting absolute paths and `..`. Read `state` and `status` for the verified session mailbox. Use one versioned cloud ledger per mailbox, shared by that mailbox's cadences. Never substitute another mailbox's state. The local migration backup must never overwrite cloud state.
+3. **Set windows.** Daily reporting starts at the last accepted daily receipt's cutoff. Weekly covers the latest seven Sydney calendar dates through cutoff. Independently collect updates since `reviewedThrough`. Exclude newsletter deliveries and older context from reporting counts.
+4. **Review Outlook.** Fully paginate reporting and related searches. Fetch complete available bodies sequentially in batches of four and retry transient failures. Follow [related-mail review](related-mail-review.md) and [source dismissals](source-dismissals.md). Every remaining active or changed matter needs a real issue-specific search. Carry incomplete matters as uncertain.
+5. **Reconcile.** Submit `review` with `expectedVersion` and current `related-mail-v1` assessments. On conflict reread and reconcile. After saving, reread state and take `backlogAt(state, cutoff)`. Save raw collection, reviewed evidence, delta, edition JSON, HTML and audit artifacts outside Git. Verify durable writes by hash.
+6. **Publish.** Use `cloud.publish(data, state)` to attach stable comment identities, render, upload and verify stored HTML. Keep the verified HTML in private publishing storage. A newer cutoff remains latest. See [online publishing](online-newsletter.md).
+7. **Send once.** Check receipts and all matching Sent Items by exact subject, Sydney edition date and recipients. Reserve delivery by cadence/date/run ID before sending. Use the approved addresses and subject conventions from private settings, no CC/BCC, and the stable reader link in a plain-text body with zero attachments. Save a copy to Sent Items.
+8. **Verify delivery.** Match the exact Sent Items copy, including time, recipients, subject, plain-text website link and zero attachments. Record the receipt with cutoff, subject, link, send result and Sent Items evidence. This confirms Outlook accepted the send and advances delivery coverage for the individual cadence.
 
-GET `?action=bundle` returns `{revision,files}`. Write each file into an isolated cloud source directory, rejecting absolute paths and `..`. This source includes `templates/dashboard/cloud-client.mjs`, the approved renderer, design, comments config and workflow documentation. Runtime evidence/HTML belongs in a separate artifact directory outside source Git. Do not commit any repository during routine runs.
+## Recovery and audit
 
-Construct `CloudNewsletter` from the session. `await cloud.call('state')` returns `{version,sha256,state}`; retain its version. `await cloud.call('status')` returns current ledger metadata and delivery reservations/receipts. The `runs[].receipt` value is JSON text. Use the last accepted daily receipt's cutoff for daily coverage, not a preview or ledger review cutoff. Weekly reporting covers the latest seven Sydney calendar dates through cutoff. Separately collect all updates since ledger.reviewedThrough. Both cadences share this one cloud ledger. Local ledger files are migration backups, not an independent authority after cutover.
+| Condition | Response |
+| --- | --- |
+| Core collection, authentication, artifact write or publication fails | Report the concrete failure. Preserve the last verified edition and report missing dates. |
+| Related-mail retrieval is incomplete | Record the actual search and limits. Keep the affected open matter uncertain. |
+| Reservation conflict or unclear send response | Keep the reservation and inspect Sent Items and receipts. Reservations do not expire automatically. Use the original reservation's run ID if exact evidence confirms an accepted send. |
+| Edition already sent | Skip duplicate delivery. A corrected online edition keeps its reporting cutoff and separate publication verification. |
 
-Follow `AGENTS.md`, `docs/related-mail-review.md`, `docs/backlog-workflow.md`, issue/building/comments instructions and template-local instructions. Fully paginate Inbox/Sent and related searches using returned cursors; fetch complete available bodies sequentially in batches of four to avoid rate limits. Retry transient failures safely. Keep incomplete matter history uncertain and carried open. Preserve earlier opening dates, context reviews, all issue categories and exact Outlook source anchors. Age is calculated at the current cutoff. Exclude newsletter delivery copies and do not count older context in reporting metrics. Quiet days still show the full active backlog.
+Use the authenticated `/api/workflow` endpoint via the bundled cloud client. `state` returns ledger data, version and SHA-256. `status` returns reservations and receipts, with `runs[].receipt` as JSON text. Discover artifact names with `artifacts` and `runId` and follow the cursor. Artifact/run names accept letters, digits, hyphens, underscores and periods. Keep credentials, artefacts and real mailbox data out of source Git.
 
-Apply a reviewed delta using `cloud.call('review',{expectedVersion:version,review})`. The server runs the same `reconcileBacklog` validation and optimistic version check. It requires current `related-mail-v1` reviews for all active/changed matters. On conflict reread and reconcile; never replace a ledger with a new-period selection. Re-read `state` after save and call `backlogAt(state,cutoff)` for the edition. Persist raw collection, reviewed evidence, delta, edition JSON, HTML and audits through `cloud.artifact(runId,name,utf8Content)`; each write verifies stored SHA. Names/runId accept letters, numbers, hyphens, underscores and periods only. Fail explicitly if durable writes fail.
+<details>
+<summary>Migration test and cutover checklist</summary>
 
-Supply authored short summaries, stable buildings/issues and all required registers. Use `await cloud.publish(data,state)`: it calls `attachCommentMatters` before the approved renderer, uploads HTML and verifies its stored hash. Save the returned exact `html` to the cloud artifact directory and attach that same file to the authorised email. The stable online link remains `/newsletter`. Older cutoffs cannot replace newer editions. Publication does not establish email success.
+Verify the production profile, a fully paginated bounded Inbox/Sent collection, a full-body fetch and cloud state in a fresh hosted task. Store and reread a hashed audit artifact. Republish the existing reviewed snapshot with its original cutoff and metrics. Send a clearly labelled migration test to the approved daily recipients with a separate `test` reservation and receipt. Verify the Sent Items copy, plain-text website link and zero attachments before pausing local schedules. Test receipts never advance the daily delivery cutoff.
 
-Before sending, check receipt records and the approved mailbox's fully paginated Sent Items for the exact edition subject, date and recipients. Do not duplicate an accepted daily edition. Then reserve its delivery with `cloud.call('reserve',{cadence:'daily',editionDate:'YYYY-MM-DD',runId,recipients:[...]})`. A conflict blocks sending; inspect state/Sent Items instead. Reservations never expire automatically, because an interrupted send may have been accepted. Do not release/retry an ambiguous send blindly. A recovery that finds the accepted mail may finalize its existing reservation using that reservation's runId and exact evidence.
+</details>
 
-Daily To is exactly the three approved daily recipients. Weekly To is the approved weekly recipient only. Use the exact To addresses and subject conventions from the private hosted schedule configuration for sending and duplicate checks. The daily subject uses the Sydney edition date. The weekly subject uses its reporting dates. Leave CC and BCC empty and save to Sent Items. Use Outlook `send_email` with a short plain-text introduction, the stable online link and the HTML attachment from the cloud artifact directory (<3 MB). Start daily work at 8:00 Australia/Sydney, including weekends and DST. Processing can finish after the trigger.
-
-After an accepted send, locate the exact item in Sent Items and confirm recipient addresses, subject, time, attachment presence and empty CC/BCC. Save via `cloud.call('receipt',{cadence,editionDate,runId,receipt:{cutoff,recipients,subject,attachment,sentItemsEvidence:[...],sendResult,...}})`. This independently advances successful delivery coverage. Accepted sending is not proof of every recipient's Inbox delivery. Reconcile ledger reviews independently of sending. Report concrete failures and missing dates; never relabel an old edition as fresh or fabricate backdated deliveries.
-
-Migration test: verify the approved production Outlook profile, a fully paginated bounded Inbox/Sent collection and a complete-body fetch. Verify cloud state and the source bundle in a fresh hosted task, then store and read back an audit artifact. Render the latest already-reviewed edition with its original cutoff and metrics and verify idempotent cloud publication. Send the HTML attachment to the three approved daily recipients using a separate `test` reservation and receipt and the approved migration test subject with the Sydney test date. Label it as the existing dated, reviewed snapshot. Do not change the last successful daily cutoff for a test. Disable the local daily schedule only after this hosted test succeeds. Keep the approved weekly timing and audience and use the same cloud state after cutover.
-
-## Cloud workflow chart
+<details>
+<summary>Detailed workflow chart</summary>
 
 ```mermaid
 flowchart TD
@@ -65,7 +73,7 @@ flowchart TD
         Check["Check delivery receipts and fully paginated Sent Items<br/>Match edition subject, date and recipients"]
         Prior{"Matching send or<br/>existing reservation?"}
         Reserve{"Delivery reservation acquired?"}
-        Send["Send through the approved Outlook connection<br/>Include the online link and same HTML attachment<br/>Use approved recipients and empty CC/BCC"]
+        Send["Send through the approved Outlook connection<br/>Use a plain-text website link and zero attachments<br/>Use approved recipients and empty CC/BCC"]
         Confirm{"Exact Sent Items copy verified?"}
         Recover["Inspect the existing receipt, reservation and Sent Items<br/>Use the original reservation if a send is confirmed"]
         Outcome{"Send status established?"}
@@ -96,10 +104,12 @@ flowchart TD
     subgraph Migration["One-time migration verification"]
         Test["Run in a fresh hosted task<br/>Verify Outlook access, collection and full-body retrieval<br/>Read the cloud bundle and backlog, then verify audit storage"]
         Replay["Republish the existing reviewed snapshot<br/>Preserve its cutoff and metrics"]
-        TestSend["Send a clearly labelled test to the approved daily recipients<br/>Verify the attachment and record a separate test receipt"]
+        TestSend["Send a clearly labelled test to the approved daily recipients<br/>Verify the plain-text link and zero attachments and record a separate test receipt"]
         Cutover["After the test succeeds, pause local schedules<br/>Keep the cloud ledger authoritative for both editions"]
         Test --> Replay --> TestSend --> Cutover
     end
 ```
 
 The publication check verifies the stored HTML. The separate send check verifies that Outlook accepted the email and saved it to Sent Items. Individual recipient inboxes require separate confirmation.
+
+</details>
