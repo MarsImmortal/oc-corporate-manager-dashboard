@@ -22,15 +22,16 @@ try{
   data=attachCommentMatters(applyNewsletterDispositions(data,ledger),ledger);
   const html=renderNewsletter(data),sha256=createHash('sha256').update(html).digest('hex'),cutoff=new Date(data.cutoff).toISOString();
   const endpoint=new URL('/api/newsletter',base),headers={'Authorization':'Bearer '+config.publishToken,'Content-Type':'application/json'};
-  const response=await fetch(endpoint,{method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(60000),body:JSON.stringify({cadence:data.cadence,cutoff,html})});
+  const response=await fetch(endpoint,{method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(60000),body:JSON.stringify({cadence:data.cadence,cutoff,html,mailbox:config.mailbox})});
   const result=await response.json();
   if(!response.ok||result.edition?.sha256!==sha256||result.edition?.cutoff!==cutoff)throw Error(result.error||'Published content was not confirmed.');
   endpoint.searchParams.set('cadence',data.cadence);
+  endpoint.searchParams.set('mailbox',config.mailbox);
   endpoint.searchParams.set('verify','1');
   const check=await fetch(endpoint,{headers,redirect:'error',signal:AbortSignal.timeout(30000)}),readback=await check.json(),latest=readback.edition;
   if(!check.ok||!latest||latest.cutoff<cutoff||readback.storageVerified!==true)throw Error('Latest-edition storage readback failed.');
   if(latest.cutoff===cutoff&&latest.sha256!==sha256)throw Error('A different revision is latest; review the concurrent publication.');
-  const url=base.origin+'/newsletter'+(data.cadence==='weekly'?'?cadence=weekly':'');
+  const url=base.origin+'/newsletter?manager='+encodeURIComponent(config.mailbox)+'&cadence='+data.cadence;
   const receipt={url,cadence:data.cadence,cutoff,sha256,editionId:result.edition.id,publishedAt:result.edition.publishedAt,verifiedAt:new Date().toISOString(),latestCutoff:latest.cutoff,isLatest:latest.id===result.edition.id};
   const stem=path.resolve(input).replace(/\.json$/i,'');
   await fs.writeFile(stem+'.online.html',html);await fs.writeFile(stem+'-online-published.json',JSON.stringify(receipt,null,2)+'\n');
