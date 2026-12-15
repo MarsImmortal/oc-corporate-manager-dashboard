@@ -17,3 +17,11 @@ A verified deletion can hide a tracked issue from both editions. Preserve its li
 - For a requested online correction, use the actual decision time as `dispositionCutoff`. Keep the original reporting cutoff and source inventory. Recalculate dependent counts, disclose the later revision in Source details and verify the stored HTML. A resend requires explicit authorisation.
 
 The `matter-discovery-v1` policy requires a real [related search](related-mail-review.md) for every remaining active or changed matter. The first repaired run reviews all of them. `reviewScope: "targeted"` allows evidenced corrections while preserving global `reviewedThrough` and unrelated reviews.
+
+## Manual thread deletion
+
+In the online reader, use the trash icon beside an open thread's comment button. Enter the action taken and select **Delete thread**. The server records the action, authenticated company email and save time in that mailbox's ledger. **Delete log** shows the mailbox's manual deletion history, including entries for later reactivated threads.
+
+Select **Restore to open threads** beside an active manual deletion to bring back the original tracked thread and age. The log retains the deletion and records who restored it and when.
+
+A manual deletion removes the thread from the newsletter's open list and recalculates the open, age, Buildings and linked attention counts. It preserves Outlook mail, review and comment history, and the reporting cutoff. It records a reader's decision to remove a thread from the list. Verified Deleted Items checks and email-based resolution still use their own evidence. A later substantive related email can reactivate the same matter at its original age.
