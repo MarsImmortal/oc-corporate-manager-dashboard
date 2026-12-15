@@ -82,7 +82,7 @@ export function advanceDemo(previous) {
 }
 
 export function newsletterData(state) {
-  return {manager:'Sample manager',cadence:'daily',fictional:true,cutoff:state.cutoff,
+  return {manager:'Sample manager',cadence:'daily',fictional:true,comments:false,cutoff:state.cutoff,
     periodLabel:'24 November 2026 · Demo mailbox',
     coverage:'Fictional prototype only. No mailbox has been connected or scanned. Displayed counts describe simulated records. Selected open threads counts tracked source matters, not distinct Outlook conversations. The reporting-period inventory excludes historical opening context.',
     limits:'All classifications, buildings and relationships were explicitly authored for this demo. Building unconfirmed and Administration / portfolio are kept separate. The prototype uses memory only; reload or Reset demo restores the starting scenario. Workflow choices do not close matters. Production requires an authenticated backend and one evidence-reviewed per-mailbox backlog shared across daily and weekly views.',
