@@ -46,6 +46,12 @@ tbody tr:nth-child(even){background:color-mix(in srgb,var(--bg) 50%,var(--card))
 tbody tr:hover{background:var(--teal-soft)}
 .mail-filters{display:flex;flex-wrap:wrap;align-items:end;gap:8px;padding:10px;margin:0 0 8px;background:var(--teal-soft);border:1px solid var(--line);border-radius:8px}
 .mail-filters[hidden]{display:none}
+.open-table-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.open-table-tools .section-meta{margin:0}
+.open-sort:not([hidden]){display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 9px;border:1px solid var(--line);border-radius:7px;background:var(--teal-soft);color:var(--teal);font:inherit;font-size:13px;cursor:pointer}
+.open-sort:hover{border-color:var(--teal)}
+.open-sort:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media print{.open-sort:not([hidden]){display:none}}
 .issue-label{color:var(--teal);font-size:12px}
 .show-all{margin-top:8px}
 [data-show-all][hidden],[data-filter-fallback][hidden]{display:none}

@@ -13,6 +13,8 @@ function rememberedFilters(){
 function render(){
   const previousDrawer=workspace.querySelector('#issue-drawer[open]');
   const drawerEntity=previousDrawer?{matter:previousDrawer.dataset.matter,message:previousDrawer.dataset.message}:null;
+  const fewestDaysFirst=workspace.querySelector('#open-title')?.closest('section')
+    ?.querySelector('[data-open-duration-heading]')?.getAttribute('aria-sort')==='ascending';
   const saved=rememberedFilters();
   const expanded=[...workspace.querySelectorAll('details[open]')].filter(d=>d.id).map(d=>d.id);
   const buildingExpanded=[...workspace.querySelectorAll('.building-card[open]')].map(d=>d.dataset.buildingId);
@@ -110,6 +112,7 @@ function render(){
   }
   for(const id of expanded){const d=document.getElementById(id);if(d?.tagName==='DETAILS')d.open=true;}
   initNewsletter(main);
+  if(fewestDaysFirst)openSection.querySelector('[data-sort-open-duration]')?.click();
   for(const disclosure of main.querySelectorAll('.filter-disclosure')){
     const count=[...disclosure.querySelectorAll('select')].filter(s=>s.value).length;
     disclosure.querySelector('summary').textContent=count?`Filters (${count})`:'Filters';

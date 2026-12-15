@@ -28,10 +28,13 @@ test('generated browser filters reveal matching hidden backlog rows, combine con
  const context=vm.createContext({document:{addEventListener(){}}});vm.runInContext(script,context);
  const field=(dataset={})=>({value:'',hidden:true,dataset,listeners:{},addEventListener(type,fn){this.listeners[type]=fn;},fire(type){this.listeners[type]?.();},focus(){}});
  const search=field(),issue=field({filterKey:'issueTypes'}),building=field({filterKey:'building'}),age=field({filterKey:'ageBand'}),clear=field(),showAll=field();
- const rows=Array.from({length:7},(_,i)=>({hidden:false,dataset:{issueTypes:i===6?'maintenance invoice-pending-payment':'general-enquiry',building:i===6?'Sample Court':'Other Court',ageBand:i===6?'3':'0'},querySelectorAll(){return [{textContent:i===6?'Pump repair invoice':'General question'}];}}));
- const status={textContent:''},empty={},fallback={hidden:false};
+ const sort={...field(),setAttribute(name,value){this[name]=value;},firstElementChild:{}};
+ const header={'aria-sort':'descending',getAttribute(name){return this[name];},setAttribute(name,value){this[name]=value;}};
+ const rows=Array.from({length:7},(_,i)=>({hidden:false,dataset:{openDuration:i===6?'':String(6-i),issueTypes:i===6?'maintenance invoice-pending-payment':'general-enquiry',building:i===6?'Sample Court':'Other Court',ageBand:i===6?'3':'0'},querySelectorAll(){return [{textContent:i===6?'Pump repair invoice':'General question'}];}}));
+ const status={textContent:''},empty={before(...ordered){this.order=ordered;}},fallback={hidden:false};
  const controls={hidden:true,querySelector:q=>q==='input'?search:clear,querySelectorAll:()=>[issue,building,age]};
- const section={dataset:{previewLimit:'5'},querySelector:q=>q==='.mail-filters'?controls:q==='[data-mail-count]'?status:q==='[data-mail-empty]'?empty:q==='[data-show-all]'?showAll:null,querySelectorAll:q=>q==='[data-mail-row]'?rows:q==='[data-filter-fallback]'?[fallback]:[]};
+ const selectors={'.mail-filters':controls,'[data-mail-count]':status,'[data-mail-empty]':empty,'[data-show-all]':showAll,'[data-sort-open-duration]':sort,'[data-open-duration-heading]':header};
+ const section={dataset:{previewLimit:'5'},querySelector:q=>selectors[q]??null,querySelectorAll:q=>q==='[data-mail-row]'?rows:q==='[data-filter-fallback]'?[fallback]:[]};
  context.initMailFilters({querySelectorAll:()=>[section]});
  assert.equal(rows.filter(x=>!x.hidden).length,5);assert(fallback.hidden);
  showAll.fire('click');assert.equal(rows.filter(x=>!x.hidden).length,7);showAll.fire('click');assert.equal(rows.filter(x=>!x.hidden).length,5);
@@ -40,6 +43,16 @@ test('generated browser filters reveal matching hidden backlog rows, combine con
  building.value='Other Court';building.fire('change');assert(rows.every(x=>x.hidden));assert(empty.hidden===false);
  building.value='Sample Court';age.value='3';search.value='PUMP';search.fire('input');assert(!rows[6].hidden);
  clear.fire('click');assert.equal(issue.value,'');assert.equal(search.value,'');assert.equal(rows.filter(x=>!x.hidden).length,5);assert(clear.disabled);
+ assert.equal(sort.hidden,false);
+ sort.fire('click');
+ assert.equal(header['aria-sort'],'ascending');
+ assert.deepEqual(empty.order, [...rows.slice(0,6).reverse(),rows[6]]);
+ assert.deepEqual(rows.filter(row=>!row.hidden),rows.slice(1,6));
+ issue.value='maintenance';issue.fire('change');
+ sort.fire('click');
+ assert.equal(header['aria-sort'],'descending');
+ assert.deepEqual(empty.order,rows);
+ assert.deepEqual(rows.filter(row=>!row.hidden),[rows[6]]);
 });
 
 test('all requested filter options and multi-category row data render in newsletters',()=>{
@@ -47,5 +60,6 @@ test('all requested filter options and multi-category row data render in newslet
  for(const [id,label] of ISSUE_TYPES)assert(html.includes(`<option value="${id}">${label}</option>`));
  assert.equal((html.match(/data-filter-key="issueTypes"/g)||[]).length,3);
  assert.equal((html.match(/data-issue-types="maintenance invoice-pending-payment"/g)||[]).length,3);
- assert(html.includes('Latest email</th>'));assert(html.includes('Open for</th>'));assert.equal((html.match(/class="tile metric-tile"/g)||[]).length,4);
+ assert(html.includes('Latest email</th>'));assert(html.includes('data-open-duration-heading aria-sort="descending">Open for</th>'));assert.equal((html.match(/class="tile metric-tile"/g)||[]).length,4);
+ assert(html.includes('data-open-duration="408"'));
 });
