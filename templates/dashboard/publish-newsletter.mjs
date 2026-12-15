@@ -19,10 +19,10 @@ try{
   if(!config.mailbox||data.backlog?.mailbox!==config.mailbox)throw Error('Edition mailbox does not match this publisher.');
   if(!config.backlogPath)throw Error('Shared backlog path is required.');
   const ledger=JSON.parse(await fs.readFile(config.backlogPath,'utf8'));
-  data=attachCommentMatters(applyNewsletterDispositions(data,ledger),ledger);
+  data=attachCommentMatters({...applyNewsletterDispositions(data,ledger,{includeRestoreBase:true}),deleteLog:true},ledger);
   const html=renderNewsletter(data),sha256=createHash('sha256').update(html).digest('hex'),cutoff=new Date(data.cutoff).toISOString();
   const endpoint=new URL('/api/newsletter',base),headers={'Authorization':'Bearer '+config.publishToken,'Content-Type':'application/json'};
-  const response=await fetch(endpoint,{method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(60000),body:JSON.stringify({cadence:data.cadence,cutoff,html,mailbox:config.mailbox})});
+  const response=await fetch(endpoint,{method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(60000),body:JSON.stringify({cadence:data.cadence,cutoff,html,model:data,mailbox:config.mailbox})});
   const result=await response.json();
   if(!response.ok||result.edition?.sha256!==sha256||result.edition?.cutoff!==cutoff)throw Error(result.error||'Published content was not confirmed.');
   endpoint.searchParams.set('cadence',data.cadence);
