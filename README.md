@@ -26,7 +26,7 @@ flowchart LR
 
 | To work on | Start with |
 | --- | --- |
-| Hosting, schedules, or delivery | [Cloud workflow](docs/cloud-workflow.md) · [Online publishing](docs/online-newsletter.md) |
+| Hosting, schedules, or delivery | [Cloud workflow](docs/cloud-workflow.md) · [Online publishing](docs/cloud-workflow.md#publish-and-verify) |
 | Evidence and issue state | [Related-mail review](docs/related-mail-review.md) · [Backlog](docs/backlog-workflow.md) · [Source dismissals](docs/source-dismissals.md) |
 | Layout and classification | [Renderer](templates/dashboard/render-newsletter.mjs) · [Styles](templates/dashboard/newsletter-design.css) · [Buildings](docs/building-tracking.md) · [Issue filters](docs/issue-filters.md) |
 | Shared comments | [Comment workflow](docs/newsletter-comments.md) |

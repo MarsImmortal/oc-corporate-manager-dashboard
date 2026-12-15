@@ -9,7 +9,7 @@ The production reader uses one approved design with independent profiles for the
 - Send every daily and weekly newsletter email as plain text with a website link and zero attachments.
 - This replaces the earlier daily distribution list. Keep the primary manager's weekly audience and Tuesday schedule.
 
-The Site's workflow policy and private task settings enforce exact delivery addresses. The [online reader's sign-in policy](online-newsletter.md#access-and-storage) includes the approved reader exception for Earl. Comments and direct issue links require the exact `@advancestrataconsulting.com.au` domain.
+The Site's workflow policy and private task settings enforce exact delivery addresses. The [online reader](cloud-workflow.md#publish-and-verify), comments and direct issue links require sign-in with the exact `@advancestrataconsulting.com.au` domain.
 
 ## Operator checklist
 

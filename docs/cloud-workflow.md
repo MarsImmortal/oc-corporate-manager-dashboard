@@ -9,9 +9,21 @@
 3. **Set windows.** Daily reporting starts at the last accepted daily receipt's cutoff. Weekly covers the latest seven Sydney calendar dates through cutoff. Independently collect updates since `reviewedThrough`. Exclude newsletter deliveries and older context from reporting counts.
 4. **Review Outlook.** Fully paginate reporting and related searches. Fetch complete available bodies sequentially in batches of four and retry transient failures. Follow [related-mail review](related-mail-review.md) and [source dismissals](source-dismissals.md). Every remaining active or changed matter needs a real issue-specific search. Carry incomplete matters as uncertain.
 5. **Reconcile.** Submit `review` with `expectedVersion` and current `related-mail-v1` assessments. On conflict reread and reconcile. After saving, reread state and take `backlogAt(state, cutoff)`. Save raw collection, reviewed evidence, delta, edition JSON, HTML and audit artifacts outside Git. Verify durable writes by hash.
-6. **Publish.** Use `cloud.publish(data, state)` to attach stable comment identities, render, upload and verify stored HTML. Keep the verified HTML in private publishing storage. A newer cutoff remains latest. See [online publishing](online-newsletter.md).
+6. **Publish.** Use `cloud.publish(data, state)` to attach stable comment identities, render, upload and verify stored HTML. Keep the verified HTML in private publishing storage. A newer cutoff remains latest. See [Publish and verify](#publish-and-verify).
 7. **Send once.** Check receipts and all matching Sent Items by exact subject, Sydney edition date and recipients. Reserve delivery by cadence/date/run ID before sending. Use the approved addresses and subject conventions from private settings, no CC/BCC, and the stable reader link in a plain-text body with zero attachments. Save a copy to Sent Items.
 8. **Verify delivery.** Match the exact Sent Items copy, including time, recipients, subject, plain-text website link and zero attachments. Record the receipt with cutoff, subject, link, send result and Sent Items evidence. This confirms Outlook accepted the send and advances delivery coverage for the individual cadence.
+
+## Publish and verify
+
+The online reader uses ChatGPT sign-in and checks the company email domain. The reader serves edition HTML from private storage. Keep real mail, rendered editions and credentials outside source Git.
+
+For an approved upload from a reviewed local artifact, run from the repository root.
+
+```sh
+node templates/dashboard/publish-newsletter.mjs --input "REVIEWED-EDITION.json" --config "PRIVATE-PUBLISHER.json"
+```
+
+The private config supplies the publisher credential, mailbox and backlog path. The publisher verifies the stored HTML hash and saves a receipt alongside the artifact. Use the original reporting cutoff for layout revisions. Publish before sending, and follow the delivery checklist separately.
 
 ## Recovery and audit
 
