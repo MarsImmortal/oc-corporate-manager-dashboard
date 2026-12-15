@@ -73,6 +73,21 @@ a,.source,.card .source{font-size:13px;font-weight:700;text-underline-offset:3px
 .comment-link:hover{border-color:var(--teal)}
 .comment-link:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 @media print{.comment-link{display:none}}
+.thread-delete:not([hidden]){display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:7px;color:#8e2929;background:#fff1ef;cursor:pointer}
+[data-delete-log][hidden],.thread-delete[hidden],.delete-log-dialog [hidden]{display:none}
+.delete-log-trigger{display:block;margin:0 0 8px auto;border:1px solid #8e2929;background:transparent;color:#8e2929}
+.delete-log-trigger:hover{background:#fff1ef;border-color:#8e2929;color:#8e2929}
+.delete-log-trigger:focus-visible{outline:2px solid #8e2929;outline-offset:2px}
+.thread-delete:hover{border-color:#8e2929}
+.thread-delete:focus-visible{outline:2px solid #8e2929;outline-offset:2px}
+.delete-log-dialog textarea{display:block;width:100%;margin:6px 0 12px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit;resize:vertical}
+.delete-log-dialog [data-delete-title]:empty{display:none}
+.delete-log-dialog ol{padding-left:24px}
+.delete-log-dialog li{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.delete-log-dialog li p{white-space:pre-wrap;margin:4px 0}
+.delete-log-dialog li .btn{display:block;margin-top:8px}
+.thread-delete-submit{background:#8e2929;color:#fff}
+@media print{.thread-delete,[data-delete-log]{display:none!important}}
 .events-section h2{color:var(--violet)}
 .events-section .card{background:var(--violet-soft);border-left:4px solid var(--violet)}
 .signals-section h2{color:var(--amber)}
