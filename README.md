@@ -17,11 +17,11 @@ Open the [fictional newsletter](templates/dashboard/index.html) to try the metri
 
 ```mermaid
 flowchart LR
-    A["Outlook<br/>Mail and source evidence"] --> B["Hosted review<br/>Daily and weekly"]
+    A["Outlook<br/>Mail and source evidence"] --> B["Hosted review<br/>Hourly refreshes and weekly editions"]
     B <--> C["Shared cloud backlog<br/>Versioned issue history"]
     B --> D["Node.js renderer<br/>HTML edition"]
     D --> E["ChatGPT Sites<br/>Online reader and comments"]
-    D --> F["Outlook<br/>Email with the same HTML"]
+    D --> F["Outlook<br/>Daily and weekly website-link emails"]
 ```
 
 | To work on | Start with |

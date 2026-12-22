@@ -23,4 +23,12 @@ Use `contextPolicy: "related-mail-v1"` and a `contextReviews` entry per active o
 
 Closure requires explicit evidence for that request, exhausted successful related searches, full reviewed bodies and the exact resolution source. A reply, archive move, payment instruction or silence cannot resolve it. Incomplete history stays uncertain and remains open, without a new latest-email timestamp. A generic inventory cannot substitute for a specific search.
 
+### Scope and matching accuracy
+
+Identify the original outstanding request, responsible actor and requested result. A substantive answer, supplied requested document, explicit completion report or completed review decision can fulfil that scoped request. Do not invent downstream physical inspection, bank verification or administrative tasks merely because their outcome is unmentioned. Keep separately evidenced downstream requests open. A work order, approval or appointment does not establish physical completion; an instruction to pay does not establish payment.
+
+Use literal source references and actual conversation IDs, with alternate searches for subject changes. Generated phrases such as “verify … unconfirmed” cannot be the sole discovery query. Zero hits require alternate discovery and source retrieval, not a completion inference. Exclude newsletter copies, including attachment-indexed copies, from related evidence. Verify every batch-requested ID and retry missing messages individually.
+
+Treat search hits as candidates. Attach a source only after its body establishes the specific issue; same-building correspondence cannot overwrite an unrelated matter's latest date or summary. Distinct requests can share a conversation. Proven duplicate records can be consolidated into one canonical issue while preserving the earliest opening, evidence, history and comment identities; record this as consolidation, never physical completion. Reopening requires a substantive new outstanding request, not an acknowledgement or quoted old request. Preserve explicit prior resolutions and consolidation reasons on later runs.
+
 Keep context evidence and its register in restricted run artifacts. Show context counts and gaps in collapsed Source details and the full open register. Keep context-only mail out of Messages scanned and Peer OC managers. Report a failed core collection instead of publishing stale data.

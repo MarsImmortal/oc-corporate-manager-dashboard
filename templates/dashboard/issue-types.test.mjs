@@ -49,3 +49,18 @@ test('all requested filter options and multi-category row data render in newslet
  assert.equal((html.match(/data-issue-types="maintenance invoice-pending-payment"/g)||[]).length,3);
  assert(html.includes('Latest email</th>'));assert(html.includes('Open for</th>'));assert.equal((html.match(/class="tile metric-tile"/g)||[]).length,4);
 });
+
+test('peer metric counts received company emails and opens the peer register',()=>{
+ const base={date:'2026-12-20T00:00:00Z',sender:'Sample manager',subject:'Reviewed issue',issueTypes:['other']};
+ const register=[
+  {...base,ref:'P1',direction:'received',senderEmail:'manager@advancestrataconsulting.com.au'},
+  {...base,ref:'P2',direction:'sent',senderEmail:'manager@advancestrataconsulting.com.au'},
+  {...base,ref:'P3',direction:'received',senderEmail:'manager@advancestrataconsulting.com.au.example.test'},
+  {...base,ref:'P4',folder:'Inbox',senderEmail:'manager@advancestrataconsulting.com.au'},
+ ];
+ const html=renderNewsletter({manager:'Sample',cutoff:'2026-12-21T00:00:00Z',register});
+ assert.match(html,/href="#peer-title" data-metric-detail="\.peer-section"[^>]*><b>1<\/b><span class="metric-label">Peer OC managers<\/span>/);
+ assert.equal((html.match(/class="tile metric-tile"/g)||[]).length,4);
+ assert(!html.includes('<span class="metric-label">Messages scanned</span>'));
+ assert(html.includes('id="source-register"'));
+});

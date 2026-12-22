@@ -4,6 +4,18 @@
 
 ## Run checklist
 
+### Hourly website refreshes
+
+Requested 21 December 2026: the existing daily cloud coordinator runs every hour, including weekends, and updates both online manager views. It sends no hourly email. Accepted same-day delivery receipts suppress only the relevant email step; they must not stop website refreshes.
+
+Use the scheduled hourly cutoff and a rolling 24-hour reporting inventory for ordinary refreshes. Keep the full carried backlog. At the primary 8am email attempt, preserve coverage from the last accepted individual daily receipt, including any missed daily period. Review mailbox changes since the shared ledger's reviewedThrough independently of the reporting inventory. Publish and verify each mailbox separately. Use stable UTC-hour checkpoint IDs to avoid collisions during Sydney DST changes.
+
+Daily notification eligibility starts at 8am Australia/Sydney. Send only daily-date individual or combined deliveries not already accepted, with the existing exact recipients, plain-text website links, zero attachments and separate reservations/receipts. Later hours can recover a missing daily delivery; they never resend an accepted delivery. Website publication does not update email delivery coverage. The Tuesday 9am weekly task remains separate.
+
+Hourly, daily and weekly runs share each mailbox's optimistic versioned ledger. On a conflict, reread and reconcile; never move reviewedThrough backwards or replace a newer publication with an older snapshot. Preserve current manual dismissals and restores. Save verified phase checkpoints, and keep successful hourly work quiet. The saved automation prompt is authoritative for hourly refresh versus once-daily delivery gates.
+
+### Scheduled email edition checklist
+
 1. **Authenticate.** Start `start_newsletter_workflow` as the verified Site owner. Independently verify the Outlook profile against the production mailbox and connection ID in private schedule settings. Keep the short-lived bearer token in memory. Stop if either access check fails.
 2. **Load inputs.** Download `bundle` into an isolated source directory, rejecting absolute paths and `..`. Read `state` and `status` for the verified session mailbox. Use one versioned cloud ledger per mailbox, shared by that mailbox's cadences. Never substitute another mailbox's state. The local migration backup must never overwrite cloud state.
 3. **Set windows.** Daily reporting starts at the last accepted daily receipt's cutoff. Weekly covers the latest seven Sydney calendar dates through cutoff. Independently collect updates since `reviewedThrough`. Exclude newsletter deliveries and older context from reporting counts.
@@ -26,6 +38,16 @@ node templates/dashboard/publish-newsletter.mjs --input "REVIEWED-EDITION.json" 
 The private config supplies the publisher credential, mailbox and backlog path. The publisher verifies the stored HTML hash and saves a receipt alongside the artifact. Use the original reporting cutoff for layout revisions. Publish before sending, and follow the delivery checklist separately.
 
 ## Recovery and audit
+
+### Durable recovery checkpoints
+
+Use a stable run ID `<manager>-daily-<Sydney edition date>` and keep the original 8:00 am cutoff for all attempts that day. Discover earlier artifact runs through authenticated `GET /api/workflow?action=artifact-runs&mailbox=<profile>` and follow its cursor; then use `artifacts` to discover files within each run. Do not guess filenames or restart a saved review from an empty ledger.
+
+Save and hash-verify `checkpoint.json` after collection, accepted review, rendering, verified publication, and accepted delivery. Include the mailbox, edition date/cutoff, stage, ledger version/hash, completed pagination cursors and named source/edition artifact references with hashes. Persist collection and review evidence before a ledger update, and the edition model before publication. Reread the manifest after saving. No tokens belong in checkpoints.
+
+On recovery, verify referenced bytes, the mailbox, cutoff and the latest ledger/receipts. Reuse saved full collection and approved reviews; recalculate views from the current shared ledger at the original cutoff so later reviews and user dismissals are preserved. Resume the first unfinished stage. A publication without a receipt requires Sent Items reconciliation before sending. An ambiguous send must never be retried automatically.
+
+The cloud client retries read-only network failures and HTTP 408/429/500/502/503/504 with bounded backoff and Retry-After handling. It does not automatically retry writes. Recover a lost write response through readback and version/reservation checks. A failed executor cannot run its own retry loop, so scheduled recovery attempts must check the same day's receipts and resume missing stages only. Record failures clearly even when the scheduler labels the attempt completed.
 
 | Condition | Response |
 | --- | --- |
